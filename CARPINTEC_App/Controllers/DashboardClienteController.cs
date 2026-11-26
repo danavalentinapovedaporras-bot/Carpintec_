@@ -123,12 +123,20 @@ namespace CARPINTEC_App.Controllers
                 ViewBag.FacturasPagadas = facturasCliente.Count(f => f.Estado != null && f.Estado.Equals("Pagada", StringComparison.OrdinalIgnoreCase));
 
                 var pqrsCliente = await _context.Pqrs
-                    .Where(p => p.IdCliente == idCliente)
+                    .Where(p => (idCliente > 0 && p.IdCliente == idCliente) || (cliente != null && p.IdCliente == cliente.IdCliente))
                     .ToListAsync();
 
                 ViewBag.TotalPqrs = pqrsCliente.Count;
-                ViewBag.PqrsAbiertas = pqrsCliente.Count(p => p.Estado != null && (p.Estado.Equals("Abierto", StringComparison.OrdinalIgnoreCase) || p.Estado.Equals("Pendiente", StringComparison.OrdinalIgnoreCase)));
-                ViewBag.PqrsResueltas = pqrsCliente.Count(p => p.Estado != null && (p.Estado.Equals("Resuelto", StringComparison.OrdinalIgnoreCase) || p.Estado.Equals("Cerrado", StringComparison.OrdinalIgnoreCase)));
+                ViewBag.PqrsAbiertas = pqrsCliente.Count(p => p.Estado != null && 
+                    (p.Estado.Equals("Abierto", StringComparison.OrdinalIgnoreCase) || 
+                     p.Estado.Equals("Pendiente", StringComparison.OrdinalIgnoreCase) || 
+                     p.Estado.Equals("En proceso", StringComparison.OrdinalIgnoreCase)));
+                ViewBag.PqrsResueltas = pqrsCliente.Count(p => p.Estado != null && 
+                    (p.Estado.Equals("Resuelto", StringComparison.OrdinalIgnoreCase) || 
+                     p.Estado.Equals("Resuelta", StringComparison.OrdinalIgnoreCase) || 
+                     p.Estado.Equals("Respondida", StringComparison.OrdinalIgnoreCase) || 
+                     p.Estado.Equals("Cerrado", StringComparison.OrdinalIgnoreCase) || 
+                     p.Estado.Equals("Cerrada", StringComparison.OrdinalIgnoreCase)));
 
                 // ==============================================================
                 // 8. GENERAR NOTIFICACIONES REALES Y ACTUALIZADAS:

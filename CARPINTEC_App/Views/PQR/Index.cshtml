@@ -671,6 +671,13 @@
                 document.getElementById("detalleAsunto").innerText = datos.asunto;
                 document.getElementById("detalleDescripcion").innerText = datos.descripcion;
 
+                if (document.getElementById("respuestaPQR")) {
+                    document.getElementById("respuestaPQR").value = datos.respuesta || "";
+                }
+                if (document.getElementById("estadoPQR") && datos.estado) {
+                    document.getElementById("estadoPQR").value = datos.estado;
+                }
+
             }
     </script>
 <div id="modalPQR"

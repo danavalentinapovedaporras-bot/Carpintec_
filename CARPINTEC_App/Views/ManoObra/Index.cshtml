@@ -578,24 +578,16 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">Tipo de Actividad / Proceso *</label>
-                        <select name="Proceso" required class="w-full text-xs border border-gray-200 rounded-lg p-2.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#D2B48C] outline-none">
-                            <option value="Diseño">Diseño</option>
-                            <option value="Corte">Corte</option>
-                            <option value="Ensamblaje">Ensamblaje</option>
-                            <option value="Lijado">Lijado</option>
-                            <option value="Pintura">Pintura</option>
-                            <option value="Instalación">Instalación</option>
-                            <option value="Tapizado">Tapizado</option>
-                            <option value="Control de Calidad">Control de Calidad</option>
-                            <option value="Otro">Otro</option>
-                        </select>
+                        <input type="text" name="Proceso" list="datalistProcesos" required placeholder="Ej. Corte de precisión, Barnizado, Ensamblaje..." class="w-full text-xs border border-gray-200 rounded-lg p-2.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#D2B48C] outline-none font-bold" />
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">Estado</label>
-                        <select name="Estado" class="w-full text-xs border border-gray-200 rounded-lg p-2.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#D2B48C] outline-none">
-                            <option value="Pendiente">Pendiente</option>
+                        <select name="Estado" class="w-full text-xs border border-gray-200 rounded-lg p-2.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#D2B48C] outline-none font-bold">
+                            <option value="Pendiente" selected>Pendiente</option>
                             <option value="En proceso">En proceso</option>
+                            <option value="Finalizado">Finalizado</option>
                             <option value="Completada">Completada</option>
+                            <option value="Cancelado">Cancelado</option>
                         </select>
                     </div>
                 </div>
@@ -823,27 +815,38 @@
                     </div>
                 </div>
 
+                <input type="hidden" id="editHorasEstimadas" name="HorasEstimadas" />
+
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">Tipo de Actividad / Proceso *</label>
-                        <select id="editProceso" name="Proceso" required class="w-full text-xs border border-gray-200 rounded-lg p-2.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#D2B48C] outline-none">
-                            <option value="Diseño">Diseño</option>
-                            <option value="Corte">Corte</option>
-                            <option value="Ensamblaje">Ensamblaje</option>
-                            <option value="Lijado">Lijado</option>
-                            <option value="Pintura">Pintura</option>
-                            <option value="Instalación">Instalación</option>
-                            <option value="Tapizado">Tapizado</option>
-                            <option value="Control de Calidad">Control de Calidad</option>
-                            <option value="Otro">Otro</option>
-                        </select>
+                        <input type="text" id="editProceso" name="Proceso" list="datalistProcesos" required placeholder="Ej. Corte de precisión, Barnizado, Ensamblaje..." class="w-full text-xs border border-gray-200 rounded-lg p-2.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#D2B48C] outline-none font-bold" />
+                        <datalist id="datalistProcesos">
+                            <option value="Diseño" />
+                            <option value="Corte" />
+                            <option value="Corte de precisión" />
+                            <option value="Ensamblaje" />
+                            <option value="Ensamblado final" />
+                            <option value="Lijado" />
+                            <option value="Pintura" />
+                            <option value="Barnizado" />
+                            <option value="Instalación" />
+                            <option value="Tapizado" />
+                            <option value="Control de Calidad" />
+                            <option value="Pulido" />
+                            <option value="Armado" />
+                            <option value="Mecanizado" />
+                            <option value="Otro" />
+                        </datalist>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">Estado</label>
-                        <select id="editEstado" name="Estado" class="w-full text-xs border border-gray-200 rounded-lg p-2.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#D2B48C] outline-none">
+                        <select id="editEstado" name="Estado" class="w-full text-xs border border-gray-200 rounded-lg p-2.5 bg-gray-50 focus:bg-white focus:ring-2 focus:ring-[#D2B48C] outline-none font-bold">
                             <option value="Pendiente">Pendiente</option>
                             <option value="En proceso">En proceso</option>
+                            <option value="Finalizado">Finalizado</option>
                             <option value="Completada">Completada</option>
+                            <option value="Cancelado">Cancelado</option>
                         </select>
                     </div>
                 </div>
@@ -1015,11 +1018,55 @@
                 .then(data => {
                     document.getElementById('editIdManoObra').value = data.idManoObra;
                     document.getElementById('editCodigoOrden').value = data.codigoOrden;
-                    document.getElementById('editIdPedido').value = data.idPedido;
-                    document.getElementById('editIdEmpleado').value = data.idEmpleado;
-                    document.getElementById('editIdProducto').value = data.idProducto;
-                    document.getElementById('editProceso').value = data.proceso;
-                    document.getElementById('editEstado').value = data.estado;
+                    
+                    if (document.getElementById('editHorasEstimadas')) {
+                        document.getElementById('editHorasEstimadas').value = data.horasEstimadas;
+                    }
+
+                    // Empleado (si no existe en las opciones, agregarlo dinámicamente)
+                    const selEmp = document.getElementById('editIdEmpleado');
+                    selEmp.value = data.idEmpleado;
+                    if (!selEmp.value && data.idEmpleado) {
+                        const opt = new Option(`${data.empleadoNombre} (${data.empleadoCargo})`, data.idEmpleado, true, true);
+                        selEmp.add(opt);
+                    }
+
+                    // Pedido (si no existe en las opciones, agregarlo dinámicamente)
+                    const selPed = document.getElementById('editIdPedido');
+                    selPed.value = data.idPedido;
+                    if (!selPed.value && data.idPedido) {
+                        const opt = new Option(data.pedidoCodigo, data.idPedido, true, true);
+                        selPed.add(opt);
+                    }
+
+                    // Producto (si no existe en las opciones, agregarlo dinámicamente)
+                    const selProd = document.getElementById('editIdProducto');
+                    selProd.value = data.idProducto;
+                    if (!selProd.value && data.idProducto) {
+                        const opt = new Option(data.productoNombre, data.idProducto, true, true);
+                        selProd.add(opt);
+                    }
+
+                    // Proceso
+                    document.getElementById('editProceso').value = data.proceso || '';
+
+                    // Estado (coincidencia inteligente o agregar)
+                    const selEst = document.getElementById('editEstado');
+                    selEst.value = data.estado;
+                    if (!selEst.value && data.estado) {
+                        let matched = false;
+                        for (let i = 0; i < selEst.options.length; i++) {
+                            if (selEst.options[i].value.toLowerCase() === data.estado.toLowerCase()) {
+                                selEst.selectedIndex = i;
+                                matched = true;
+                                break;
+                            }
+                        }
+                        if (!matched) {
+                            selEst.add(new Option(data.estado, data.estado, true, true));
+                        }
+                    }
+
                     document.getElementById('editFechaInicio').value = data.fechaInicio || '';
                     document.getElementById('editFechaFin').value = data.fechaFin || '';
                     document.getElementById('editHorasReales').value = data.horasReales !== null ? data.horasReales : data.horasEstimadas;

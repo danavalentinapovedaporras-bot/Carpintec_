@@ -62,7 +62,7 @@ namespace CARPINTEC_App.Controllers
 
                 // Cargar listas para los select de modales
                 ViewBag.ListaProductos = await _context.Productos.OrderBy(p => p.Nombre).ToListAsync();
-                ViewBag.ListaEmpleados = await _context.Empleados.Where(e => e.Estado == "Activo").OrderBy(e => e.Nombre).ToListAsync();
+                ViewBag.ListaEmpleados = await _context.Empleados.OrderBy(e => e.Nombre).ThenBy(e => e.Apellido).ToListAsync();
                 ViewBag.ListaPedidos = await _context.Pedidos.OrderByDescending(p => p.IdPedido).ToListAsync();
 
                 // Métricas para Bento Cards
@@ -117,38 +117,107 @@ namespace CARPINTEC_App.Controllers
         // POST: Crear Mano Obra
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Crear(ManoObra manoObra)
+        public async Task<IActionResult> Crear(IFormCollection form)
         {
             try
             {
-                ModelState.Remove("IdEmpleadoNavigation");
-                ModelState.Remove("IdPedidoNavigation");
-                ModelState.Remove("IdProductoNavigation");
+                var manoObra = new ManoObra();
 
-                if (string.IsNullOrWhiteSpace(manoObra.CodigoOrden))
+                // Código de Orden
+                string codigo = form["CodigoOrden"].ToString().Trim();
+                if (string.IsNullOrWhiteSpace(codigo))
                 {
-                    manoObra.CodigoOrden = $"MO-{DateTime.Now:yyyyMMdd}-{new Random().Next(100, 999)}";
+                    codigo = $"MO-{DateTime.Now:yyyyMMdd}-{new Random().Next(100, 999)}";
                 }
+                manoObra.CodigoOrden = codigo;
 
-                if (manoObra.HorasEstimadas == 0 && manoObra.HorasReales.HasValue)
+                // Empleado
+                if (int.TryParse(form["IdEmpleado"], out int idEmp) && idEmp > 0)
                 {
-                    manoObra.HorasEstimadas = manoObra.HorasReales.Value;
-                }
-
-                if (ModelState.IsValid)
-                {
-                    _context.ManoObras.Add(manoObra);
-                    await _context.SaveChangesAsync();
-                    TempData["Exito"] = "Asignación creada correctamente.";
+                    manoObra.IdEmpleado = idEmp;
                 }
                 else
                 {
-                    TempData["Error"] = "Datos inválidos para crear la asignación.";
+                    TempData["Error"] = "Debe seleccionar un empleado válido.";
+                    return RedirectToAction(nameof(Index));
                 }
+
+                // Pedido
+                if (int.TryParse(form["IdPedido"], out int idPed) && idPed > 0)
+                {
+                    manoObra.IdPedido = idPed;
+                }
+                else
+                {
+                    TempData["Error"] = "Debe seleccionar un pedido válido.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                // Producto
+                if (int.TryParse(form["IdProducto"], out int idProd) && idProd > 0)
+                {
+                    manoObra.IdProducto = idProd;
+                }
+                else
+                {
+                    TempData["Error"] = "Debe seleccionar un producto válido.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                // Proceso
+                string proceso = form["Proceso"].ToString().Trim();
+                manoObra.Proceso = string.IsNullOrWhiteSpace(proceso) ? "General" : proceso;
+
+                // Estado
+                string estado = form["Estado"].ToString().Trim();
+                manoObra.Estado = string.IsNullOrWhiteSpace(estado) ? "Pendiente" : estado;
+
+                // Fechas
+                string fIniStr = form["FechaInicio"].ToString().Trim();
+                if (!string.IsNullOrWhiteSpace(fIniStr) && DateOnly.TryParse(fIniStr, out DateOnly fIni))
+                {
+                    manoObra.FechaInicio = fIni;
+                }
+
+                string fFinStr = form["FechaFin"].ToString().Trim();
+                if (!string.IsNullOrWhiteSpace(fFinStr) && DateOnly.TryParse(fFinStr, out DateOnly fFin))
+                {
+                    manoObra.FechaFin = fFin;
+                }
+
+                // Horas (soportar punto o coma decimal)
+                string horasStr = form["HorasReales"].ToString().Trim().Replace(',', '.');
+                if (decimal.TryParse(horasStr, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal hVal))
+                {
+                    manoObra.HorasReales = hVal;
+                    manoObra.HorasEstimadas = hVal;
+                }
+                else
+                {
+                    manoObra.HorasEstimadas = 1;
+                }
+
+                // Costo por Hora
+                string costoStr = form["CostoHora"].ToString().Trim().Replace(',', '.');
+                if (decimal.TryParse(costoStr, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal cVal))
+                {
+                    manoObra.CostoHora = cVal;
+                }
+                else
+                {
+                    manoObra.CostoHora = 0;
+                }
+
+                manoObra.Observaciones = form["Observaciones"].ToString().Trim();
+
+                _context.ManoObras.Add(manoObra);
+                await _context.SaveChangesAsync();
+                TempData["Exito"] = $"Asignación '{manoObra.CodigoOrden}' creada correctamente.";
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Error al crear: " + ex.Message;
+                var msg = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                TempData["Error"] = "Error al crear: " + msg;
             }
 
             return RedirectToAction(nameof(Index));
@@ -200,41 +269,126 @@ namespace CARPINTEC_App.Controllers
         // POST Editar
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Editar(ManoObra manoObra)
+        public async Task<IActionResult> Editar(IFormCollection form)
         {
             try
             {
-                var existente = await _context.ManoObras
-                    .FirstOrDefaultAsync(m => m.IdManoObra == manoObra.IdManoObra);
-
-                if (existente == null)
+                if (!int.TryParse(form["IdManoObra"], out int idManoObra) || idManoObra <= 0)
                 {
-                    TempData["Error"] = "Registro no encontrado.";
+                    TempData["Error"] = "Identificador de asignación inválido.";
                     return RedirectToAction(nameof(Index));
                 }
 
-                if (!string.IsNullOrWhiteSpace(manoObra.CodigoOrden))
+                var existente = await _context.ManoObras
+                    .FirstOrDefaultAsync(m => m.IdManoObra == idManoObra);
+
+                if (existente == null)
                 {
-                    existente.CodigoOrden = manoObra.CodigoOrden;
+                    TempData["Error"] = "Registro no encontrado en el sistema.";
+                    return RedirectToAction(nameof(Index));
                 }
-                existente.IdEmpleado = manoObra.IdEmpleado;
-                existente.IdPedido = manoObra.IdPedido;
-                existente.IdProducto = manoObra.IdProducto;
-                existente.Proceso = manoObra.Proceso;
-                existente.HorasEstimadas = manoObra.HorasEstimadas > 0 ? manoObra.HorasEstimadas : (manoObra.HorasReales ?? existente.HorasEstimadas);
-                existente.HorasReales = manoObra.HorasReales;
-                existente.CostoHora = manoObra.CostoHora;
-                existente.Estado = manoObra.Estado;
-                existente.FechaInicio = manoObra.FechaInicio;
-                existente.FechaFin = manoObra.FechaFin;
-                existente.Observaciones = manoObra.Observaciones;
+
+                // 1. Código de Orden
+                string codigo = form["CodigoOrden"].ToString().Trim();
+                if (!string.IsNullOrWhiteSpace(codigo))
+                {
+                    bool codigoRepetido = await _context.ManoObras
+                        .AnyAsync(m => m.IdManoObra != idManoObra && m.CodigoOrden == codigo);
+                    if (codigoRepetido)
+                    {
+                        TempData["Error"] = $"El código de orden '{codigo}' ya está en uso por otra actividad.";
+                        return RedirectToAction(nameof(Index));
+                    }
+                    existente.CodigoOrden = codigo;
+                }
+
+                // 2. Empleado
+                if (int.TryParse(form["IdEmpleado"], out int idEmp) && idEmp > 0)
+                {
+                    existente.IdEmpleado = idEmp;
+                }
+
+                // 3. Pedido
+                if (int.TryParse(form["IdPedido"], out int idPed) && idPed > 0)
+                {
+                    existente.IdPedido = idPed;
+                }
+
+                // 4. Producto
+                if (int.TryParse(form["IdProducto"], out int idProd) && idProd > 0)
+                {
+                    existente.IdProducto = idProd;
+                }
+
+                // 5. Proceso / Actividad
+                string proceso = form["Proceso"].ToString().Trim();
+                if (!string.IsNullOrWhiteSpace(proceso))
+                {
+                    existente.Proceso = proceso;
+                }
+
+                // 6. Horas Reales y Estimadas
+                string horasStr = form["HorasReales"].ToString().Trim().Replace(',', '.');
+                if (decimal.TryParse(horasStr, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal hRealesVal))
+                {
+                    existente.HorasReales = hRealesVal;
+                    if (existente.HorasEstimadas <= 0)
+                    {
+                        existente.HorasEstimadas = hRealesVal;
+                    }
+                }
+
+                string horasEstStr = form["HorasEstimadas"].ToString().Trim().Replace(',', '.');
+                if (!string.IsNullOrWhiteSpace(horasEstStr) && decimal.TryParse(horasEstStr, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal hEstVal) && hEstVal > 0)
+                {
+                    existente.HorasEstimadas = hEstVal;
+                }
+
+                // 7. Costo por Hora
+                string costoStr = form["CostoHora"].ToString().Trim().Replace(',', '.');
+                if (decimal.TryParse(costoStr, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal costoVal))
+                {
+                    existente.CostoHora = costoVal;
+                }
+
+                // 8. Estado
+                string estado = form["Estado"].ToString().Trim();
+                if (!string.IsNullOrWhiteSpace(estado))
+                {
+                    existente.Estado = estado;
+                }
+
+                // 9. Fechas Inicio y Fin
+                string fIniStr = form["FechaInicio"].ToString().Trim();
+                if (!string.IsNullOrWhiteSpace(fIniStr) && DateOnly.TryParse(fIniStr, out DateOnly fIni))
+                {
+                    existente.FechaInicio = fIni;
+                }
+                else if (string.IsNullOrWhiteSpace(fIniStr))
+                {
+                    existente.FechaInicio = null;
+                }
+
+                string fFinStr = form["FechaFin"].ToString().Trim();
+                if (!string.IsNullOrWhiteSpace(fFinStr) && DateOnly.TryParse(fFinStr, out DateOnly fFin))
+                {
+                    existente.FechaFin = fFin;
+                }
+                else if (string.IsNullOrWhiteSpace(fFinStr))
+                {
+                    existente.FechaFin = null;
+                }
+
+                // 10. Observaciones
+                existente.Observaciones = form["Observaciones"].ToString().Trim();
 
                 await _context.SaveChangesAsync();
-                TempData["Exito"] = "Asignación actualizada correctamente.";
+                TempData["Exito"] = $"Asignación '{existente.CodigoOrden}' actualizada correctamente.";
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Error al actualizar: " + ex.Message;
+                var msg = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                TempData["Error"] = "Error al actualizar: " + msg;
             }
 
             return RedirectToAction(nameof(Index));
