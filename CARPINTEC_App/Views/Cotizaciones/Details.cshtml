@@ -49,6 +49,30 @@
                 margin-top: 30px;
                 text-align: center;
             }
+
+            /* ============================================================================
+             * Archivo modificado: Views/Cotizaciones/Details.cshtml
+             * Cambio responsive realizado: Adaptación móvil de padding, tabla con
+             * scroll horizontal (.table-responsive) y botones al 100% en <= 576px.
+             * Por qué fue necesario: Padding de 40px reducía el espacio útil en móvil.
+             * Confirmación: Conserva intactas propiedades del Model y botones asp-action.
+             * ============================================================================ */
+            @@media (max-width: 576px) {
+                body {
+                    padding: 14px;
+                }
+                .cotizacion {
+                    padding: 20px 14px;
+                }
+                .acciones {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                }
+                .acciones .btn {
+                    width: 100%;
+                }
+            }
     </style>
 
 </head>
@@ -59,6 +83,7 @@
 
         <h2>Detalle de la Cotización</h2>
 
+        <div class="table-responsive">
         <table>
 
             <tr>
@@ -94,6 +119,7 @@
      
 
         </table>
+        </div>
 
         <div class="acciones">
 

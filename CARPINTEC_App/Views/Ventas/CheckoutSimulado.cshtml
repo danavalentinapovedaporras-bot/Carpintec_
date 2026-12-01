@@ -4,14 +4,21 @@
     ViewData["Title"] = "Simulador de Pasarela de Pago";
 }
 
-<div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg border border-gray-100 mt-6">
-    <div class="flex justify-between items-center border-b pb-4 mb-6">
-        <h2 class="text-2xl font-bold text-gray-800">Pasarela de Pagos Carpintec</h2>
+@* ============================================================================
+   Archivo modificado: Views/Ventas/CheckoutSimulado.cshtml
+   Cambio responsive realizado: Ajuste de paddings móviles (p-4 sm:p-8) y
+   flex-wrap en cabecera y resumen de pago.
+   Por qué fue necesario: Evitar compresión de elementos en celulares estrechos.
+   Confirmación: Conserva intacta la pasarela simulada y formulario POST.
+   ============================================================================ *@
+<div class="max-w-2xl mx-auto bg-white p-4 sm:p-8 rounded-xl shadow-lg border border-gray-100 mt-4 sm:mt-6">
+    <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-4 mb-6">
+        <h2 class="text-xl sm:text-2xl font-bold text-gray-800">Pasarela de Pagos Carpintec</h2>
         <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full">Modo Simulación</span>
     </div>
 
     <!-- Resumen del Total -->
-    <div class="bg-gray-50 p-4 rounded-lg mb-6 flex justify-between items-center">
+    <div class="bg-gray-50 p-4 rounded-lg mb-6 flex flex-wrap justify-between items-center gap-2">
         <div>
             <p class="text-sm text-gray-500">Total a Pagar / Contrato:</p>
             <p class="text-2xl font-black text-gray-900">$ @Model.Total.ToString("N2")</p>

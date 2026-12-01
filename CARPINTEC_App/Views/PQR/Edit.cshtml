@@ -52,6 +52,28 @@
             textarea {
                 resize: none;
             }
+
+            /* ============================================================================
+             * Archivo modificado: Views/PQR/Edit.cshtml
+             * Cambio responsive realizado: Media query móvil (<= 576px) para adaptar
+             * padding de body y .editar y apilar los botones de acción.
+             * Por qué fue necesario: Evitar márgenes excesivos y desbordes en celular.
+             * Confirmación: Conserva intacto el formulario Edit y campos del Model.
+             * ============================================================================ */
+            @@media (max-width: 576px) {
+                body {
+                    padding: 14px;
+                }
+                .editar {
+                    padding: 20px 14px;
+                }
+                .botones {
+                    flex-direction: column;
+                }
+                .botones .btn {
+                    width: 100%;
+                }
+            }
     </style>
 </head>
 

@@ -1,5 +1,25 @@
+/* ============================================================================
+ * Archivo modificado: wwwroot/css/site.css
+ * Cambio responsive realizado:
+ *   - Prevención global de desbordamiento horizontal (html, body).
+ *   - Diseño responsive para la estructura principal (.carpintec-shell, .sidebar-carpintec,
+ *     .carpintec-main, .carpintec-topbar) convirtiendo el menú lateral en drawer
+ *     hamburguesa en pantallas <= 991.98px.
+ *   - Reglas globales adaptables para tablas, DataTables, modales, gráficas e imágenes.
+ *   - Adaptación responsive del widget flotante del Chatbot en móviles.
+ * Por qué fue necesario:
+ *   - Evitar barras de desplazamiento horizontal y asegurar usabilidad táctil
+ *     en escritorio, portátiles, tablets y celulares Android/iPhone.
+ * Confirmación:
+ *   - Solo modifica estilos visuales CSS; no altera lógica, rutas ni controladores.
+ * ============================================================================ */
+
 html {
   font-size: 14px;
+  position: relative;
+  min-height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 @media (min-width: 768px) {
@@ -8,17 +28,22 @@ html {
   }
 }
 
+body {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+}
+
+canvas {
+  max-width: 100% !important;
+}
+
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
   box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
-body {
-  margin-bottom: 60px;
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
@@ -29,13 +54,322 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
 .nav-link {
-    border-radius: 10px;
-    margin-bottom: 5px;
-    transition: .3s;
+  border-radius: 10px;
+  margin-bottom: 5px;
+  transition: .3s;
 }
 
-    .nav-link:hover {
-        background-color: #b48a56;
-        color: white !important;
-    }
+.nav-link:hover {
+  background-color: #b48a56;
+  color: white !important;
+}
+
+/* ============================================================================
+ * LAYOUT PRINCIPAL RESPONSIVE (SIDEBAR + CONTENIDO + TOPBAR)
+ * ============================================================================ */
+.carpintec-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.sidebar-carpintec {
+  width: 270px;
+  min-width: 270px;
+  min-height: 100vh;
+  background-color: #c39d7a;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  z-index: 1050;
+  transition: transform 0.3s ease, visibility 0.3s ease;
+}
+
+.sidebar-logo-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem 0.5rem;
+  text-align: center;
+}
+
+.sidebar-logo-box img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  margin-bottom: 0.5rem;
+}
+
+.sidebar-logo-box h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin: 0;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+}
+
+.sidebar-close-btn {
+  display: none;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(68, 42, 34, 0.35);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+  z-index: 1040;
+}
+
+.sidebar-backdrop.active {
+  display: block;
+}
+
+.carpintec-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.carpintec-topbar-wrap {
+  padding: 1rem 1rem 0 1rem;
+}
+
+.carpintec-topbar {
+  background-color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 0.875rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.carpintec-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.carpintec-topbar-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.carpintec-topbar-sub {
+  color: #6b7280;
+  font-size: 0.85rem;
+  margin: 0.15rem 0 0 0;
+}
+
+.carpintec-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.carpintec-role-badge {
+  font-weight: 600;
+  color: #374151;
+  padding: 0.35rem 0.75rem;
+  background-color: #f3f4f6;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+}
+
+.carpintec-logout-btn {
+  color: #ffffff !important;
+  background-color: #442a22;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+
+.carpintec-logout-btn:hover {
+  background-color: #5a382d;
+}
+
+.carpintec-hamburger {
+  display: none;
+  background-color: #442a22;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.carpintec-content {
+  width: 100%;
+  max-width: 100%;
+  padding: 1rem;
+  overflow-x: hidden;
+}
+
+@media (max-width: 991.98px) {
+  .sidebar-carpintec {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.25);
+  }
+
+  .sidebar-carpintec.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-close-btn {
+    display: inline-flex;
+  }
+
+  .carpintec-hamburger {
+    display: inline-flex;
+  }
+
+  .carpintec-topbar-wrap {
+    padding: 0.75rem 0.75rem 0 0.75rem;
+  }
+
+  .carpintec-topbar {
+    padding: 0.75rem 1rem;
+  }
+
+  .carpintec-topbar-title {
+    font-size: 1.125rem;
+  }
+
+  .carpintec-content {
+    padding: 0.75rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .carpintec-topbar-right {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 0.5rem;
+    border-top: 1px solid #f3f4f6;
+  }
+
+  .carpintec-logout-btn {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* ============================================================================
+ * TABLAS Y DATATABLES RESPONSIVE GLOBALES
+ * ============================================================================ */
+.table-responsive,
+.carpintec-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dataTables_wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 767.98px) {
+  .dataTables_wrapper .dataTables_length,
+  .dataTables_wrapper .dataTables_filter {
+    float: none !important;
+    text-align: left !important;
+    width: 100%;
+    margin-bottom: 0.65rem;
+  }
+
+  .dataTables_wrapper .dataTables_filter input {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-top: 0.25rem;
+  }
+
+  .dataTables_wrapper .dataTables_info,
+  .dataTables_wrapper .dataTables_paginate {
+    float: none !important;
+    text-align: center !important;
+    margin-top: 0.5rem;
+  }
+}
+
+/* ============================================================================
+ * MODALES Y CHATBOT RESPONSIVE EN MÓVILES
+ * ============================================================================ */
+@media (max-width: 575.98px) {
+  .modal-dialog {
+    margin: 0.5rem;
+    max-width: calc(100vw - 1rem);
+  }
+
+  #chatbot-box {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 76px !important;
+    width: auto !important;
+    max-width: none !important;
+    height: calc(100dvh - 96px) !important;
+    max-height: calc(100dvh - 96px) !important;
+  }
+
+  #chatbot-float-btn {
+    bottom: 14px !important;
+    right: 14px !important;
+    width: 54px !important;
+    height: 54px !important;
+    font-size: 23px !important;
+  }
+}
+
+.footer {
+  position: relative;
+  width: 100%;
+  white-space: normal;
+  line-height: 1.5;
+}

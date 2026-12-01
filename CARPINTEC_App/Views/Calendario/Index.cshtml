@@ -621,6 +621,65 @@
                 font-family: 'JetBrains Mono', monospace;
                 opacity: 0.75;
             }
+
+            /* ============================================================================
+             * Archivo modificado: Views/Calendario/Index.cshtml
+             * Cambio responsive realizado: Media queries para móviles (<= 600px) en
+             * grilla mensual de 7 días, celdas, etiquetas, cabecera y modal de actividad.
+             * Por qué fue necesario: Evitar desbordamiento horizontal y celdas apretadas
+             * en pantallas de celulares Android e iPhone.
+             * Confirmación: No altera el calendario ni las llamadas fetch a API.
+             * ============================================================================ */
+            html, body {
+                max-width: 100%;
+                overflow-x: hidden;
+            }
+
+            @@media (max-width: 600px) {
+                body {
+                    padding: 16px 10px 44px;
+                }
+                .view-toggle button {
+                    padding: 7px 14px;
+                    font-size: 12px;
+                }
+                .nav-row .title {
+                    min-width: 0;
+                    font-size: 18px;
+                }
+                .weekdays, .month-grid {
+                    gap: 4px;
+                }
+                .day-cell {
+                    min-height: 60px;
+                    padding: 5px 4px;
+                    border-radius: 7px;
+                    gap: 3px;
+                }
+                .day-num {
+                    font-size: 11px;
+                }
+                .tag-line {
+                    font-size: 9px;
+                    padding: 1px 4px;
+                }
+                .more-line {
+                    font-size: 8.5px;
+                }
+                .panel {
+                    padding: 18px 14px 22px;
+                }
+                .text-row {
+                    flex-direction: column;
+                }
+                .text-row input {
+                    font-size: 16px;
+                }
+                .add-btn {
+                    padding: 12px 18px;
+                    width: 100%;
+                }
+            }
     </style>
 </head>
 <body>

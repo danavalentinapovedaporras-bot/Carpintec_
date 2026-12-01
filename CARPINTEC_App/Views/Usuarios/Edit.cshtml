@@ -46,6 +46,23 @@
             margin-top: 20px;
             margin-bottom: 20px;
         }
+
+        /* ============================================================================
+         * Archivo modificado: Views/Usuarios/Edit.cshtml
+         * Cambio responsive realizado: Media query móvil (<= 576px) para adaptar
+         * padding de .hoja, .seccion-empleado y botones del formulario.
+         * Por qué fue necesario: Mejorar legibilidad y márgenes en móviles.
+         * Confirmación: Conserva intacto el formulario EditForm y JS de rol.
+         * ============================================================================ */
+        @@media (max-width: 576px) {
+            .hoja {
+                margin: 16px auto;
+                padding: 20px 16px;
+            }
+            .seccion-empleado {
+                padding: 14px;
+            }
+        }
     </style>
 </head>
 

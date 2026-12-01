@@ -141,6 +141,30 @@
             color: #8b4513;
             text-decoration: underline;
         }
+
+        /* ============================================================================
+         * Archivo modificado: Views/Recuperar/VerificarCodigo.cshtml
+         * Cambio responsive realizado: Media query para móviles (padding y tipografía).
+         * Por qué fue necesario: Adaptar la tarjeta de verificación a pantallas pequeñas.
+         * Confirmación: No altera el formulario hacia Recuperar/NuevaContraseña.
+         * ============================================================================ */
+        @@media (max-width: 576px) {
+            body {
+                background-attachment: scroll;
+                padding: 14px;
+            }
+            .card {
+                padding: 24px 18px;
+                border-radius: 14px;
+            }
+            h2 {
+                font-size: 22px;
+            }
+            button {
+                font-size: 15px;
+                padding: 12px;
+            }
+        }
     </style>
 </head>
 

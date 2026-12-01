@@ -170,10 +170,24 @@ Crear Usuario
 
 
 
+@* ============================================================================
+   Archivo modificado: Views/Usuarios/Index.cshtml
+   Cambio responsive realizado:
+     - Grilla de tarjetas en grid-cols-1 sm:grid-cols-2 lg:grid-cols-5.
+     - Modales (#modalUsuario, #modalVer, #modalEditar, #modalEstado) con
+       padding p-3 sm:p-4, scroll interno max-h-[90vh] overflow-y-auto,
+       paddings adaptables (p-5 sm:p-8) y grillas grid-cols-1 sm:grid-cols-2
+       con sm:col-span-2 en campos anchos.
+   Por qué fue necesario:
+     - En móviles las grillas grid-cols-2 dentro de modales comprimían los
+       inputs y los modales sin p-4 ni scroll se cortaban en pantallas pequeñas.
+   Confirmación:
+     - Conserva intactos formularios, filtros, DataTable y scripts JS de modales.
+   ============================================================================ *@
 <!-- TARJETAS -->
 
 
- <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+ <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6 mb-8">
 
 
 
@@ -553,11 +567,11 @@ Acciones
 
 
             <div id="modalUsuario"
-                 class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+                 class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-3 sm:p-4">
 
 
 
-                <div class="bg-white w-full max-w-3xl rounded-3xl shadow-xl p-8 max-h-[90vh] overflow-y-auto">
+                <div class="bg-white w-full max-w-3xl rounded-3xl shadow-xl p-5 sm:p-8 max-h-[90vh] overflow-y-auto">
 
 
 
@@ -566,7 +580,7 @@ Acciones
                     <div class="flex justify-between items-center mb-6">
 
 
-                        <h2 class="text-3xl font-bold text-[#442a22]">
+                        <h2 class="text-xl sm:text-3xl font-bold text-[#442a22]">
 
                             Crear Usuario
 
@@ -877,13 +891,13 @@ MODAL VER USUARIO
 =========================== -->
 
             <div id="modalVer"
-                 class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+                 class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-3 sm:p-4">
 
-                <div class="bg-white rounded-3xl shadow-xl w-full max-w-2xl p-8 max-h-[90vh] overflow-y-auto">
+                <div class="bg-white rounded-3xl shadow-xl w-full max-w-2xl p-5 sm:p-8 max-h-[90vh] overflow-y-auto">
 
                     <div class="flex justify-between items-center mb-6">
 
-                        <h2 class="text-3xl font-bold text-[#442a22]">
+                        <h2 class="text-xl sm:text-3xl font-bold text-[#442a22]">
                             Información del Usuario
                         </h2>
 
@@ -895,7 +909,7 @@ MODAL VER USUARIO
 
                     </div>
 
-                    <div class="grid grid-cols-2 gap-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
 
                         <div>
                             <label class="font-semibold">Nombre</label>
@@ -925,7 +939,7 @@ MODAL VER USUARIO
                                    readonly>
                         </div>
 
-                        <div class="col-span-2">
+                        <div class="sm:col-span-2">
                             <label class="font-semibold">Estado</label>
                             <input id="verEstado"
                                    class="w-full border rounded-xl px-4 py-3 bg-gray-100"
@@ -933,12 +947,12 @@ MODAL VER USUARIO
                         </div>
 
                         <!-- DETALLES EMPLEADO EN VER -->
-                        <div id="seccionEmpleadoVer" class="hidden col-span-2 border-t-2 border-[#D2B48C] pt-4 mt-2 bg-amber-50/40 p-4 rounded-2xl">
+                        <div id="seccionEmpleadoVer" class="hidden sm:col-span-2 border-t-2 border-[#D2B48C] pt-4 mt-2 bg-amber-50/40 p-4 rounded-2xl">
                             <div class="flex items-center gap-2 mb-3 text-[#442a22]">
                                 <span class="material-symbols-outlined text-lg">badge</span>
                                 <h3 class="font-bold text-base">Datos de Empleado</h3>
                             </div>
-                            <div class="grid grid-cols-2 gap-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label class="font-semibold text-sm">Puesto / Cargo</label>
                                     <input id="verCargo" class="w-full border rounded-xl px-4 py-2.5 bg-gray-100 mt-1 font-bold text-[#442a22]" readonly>
@@ -977,13 +991,13 @@ MODAL EDITAR
 =========================== -->
 
             <div id="modalEditar"
-                 class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+                 class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-3 sm:p-4">
 
-                <div class="bg-white rounded-3xl shadow-xl w-full max-w-3xl p-8 max-h-[90vh] overflow-y-auto">
+                <div class="bg-white rounded-3xl shadow-xl w-full max-w-3xl p-5 sm:p-8 max-h-[90vh] overflow-y-auto">
 
-                    <div class="flex justify-between mb-6">
+                    <div class="flex justify-between items-center mb-6">
 
-                        <h2 class="text-3xl font-bold text-[#442a22]">
+                        <h2 class="text-xl sm:text-3xl font-bold text-[#442a22]">
 
                             Editar Usuario
 
@@ -1006,7 +1020,7 @@ MODAL EDITAR
                     <input type="hidden" id="editIdUsuario" name="IdUsuario">
 
 
-                    <div class="grid grid-cols-2 gap-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
 
 
                         <div>
@@ -1065,12 +1079,12 @@ MODAL EDITAR
                         </div>
 
                         <!-- SECCIÓN DINÁMICA DE EMPLEADO EDITAR -->
-                        <div id="seccionEmpleadoEditar" class="hidden col-span-2 border-t-2 border-[#D2B48C] pt-4 mt-2 bg-amber-50/40 p-4 rounded-2xl">
+                        <div id="seccionEmpleadoEditar" class="hidden sm:col-span-2 border-t-2 border-[#D2B48C] pt-4 mt-2 bg-amber-50/40 p-4 rounded-2xl">
                             <div class="flex items-center gap-2 mb-3 text-[#442a22]">
                                 <span class="material-symbols-outlined text-lg">badge</span>
                                 <h3 class="font-bold text-base">Datos del Empleado</h3>
                             </div>
-                            <div class="grid grid-cols-2 gap-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label class="font-semibold text-sm">Tipo de Documento</label>
                                     <select id="editTipoDocumento" class="w-full border rounded-xl px-4 py-2.5 mt-1 bg-white">
@@ -1108,7 +1122,7 @@ MODAL EDITAR
                                     <label class="font-semibold text-sm">Fecha de Ingreso</label>
                                     <input id="editFechaIngreso" type="date" class="w-full border rounded-xl px-4 py-2.5 mt-1 bg-white">
                                 </div>
-                                <div class="col-span-2">
+                                <div class="sm:col-span-2">
                                     <label class="font-semibold text-sm">Salario Mensual ($)</label>
                                     <input id="editSalario" type="number" step="0.01" min="0" class="w-full border rounded-xl px-4 py-2.5 mt-1 bg-white" placeholder="Ej: 1500000">
                                 </div>
@@ -1121,7 +1135,7 @@ MODAL EDITAR
 
                         <button type="button"
                                 onclick="guardarUsuarioEditado()"
-                                class="px-6 py-3 rounded-xl"
+                                class="w-full sm:w-auto px-6 py-3 rounded-xl"
                                 style="background:rgb(210,180,140);">
 
                             Guardar Cambios
@@ -1142,11 +1156,11 @@ MODAL ESTADO
 =========================== -->
 
         <div id="modalEstado"
-             class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+             class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-3 sm:p-4">
 
-            <div class="bg-white rounded-3xl p-8 w-full max-w-lg">
+            <div class="bg-white rounded-3xl p-5 sm:p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto">
 
-                <h2 class="text-3xl font-bold mb-6 text-[#442a22]">
+                <h2 class="text-xl sm:text-3xl font-bold mb-6 text-[#442a22]">
                     Cambiar Estado
                 </h2>
 

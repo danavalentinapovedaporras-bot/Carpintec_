@@ -152,20 +152,31 @@
     </style>
     <!-- FIN: Estilos de tipografía Work Sans en negrita y corrección de colores -->
 </head>
-<body class="bg-surface text-on-surface font-body-md min-h-screen">
+@* ============================================================================
+   Archivo modificado: Views/Ventas/Index.cshtml
+   Cambio responsive realizado:
+     - Agregado overflow-x-hidden al body, reducción de espacio superior (pt-4),
+       paddings horizontales adaptables en móviles y botón Nueva Factura 100%
+       en móviles.
+   Por qué fue necesario:
+     - Evitar espacio vacío superior y mejorar visualización en teléfonos.
+   Confirmación:
+     - Conserva intactos filtros, listado de facturas, modal y script AJAX.
+   ============================================================================ *@
+<body class="bg-surface text-on-surface font-body-md min-h-screen overflow-x-hidden">
 <!-- Top App Bar -->
 
 <!-- Main Content Canvas -->
-<main class="pt-20 pb-24 lg:pb-8 min-h-screen">
-<div class="px-gutter lg:px-margin max-w-7xl mx-auto">
+<main class="pt-2 sm:pt-4 pb-24 lg:pb-8 min-h-screen">
+<div class="px-2 sm:px-gutter lg:px-margin max-w-7xl mx-auto">
 <!-- Page Header Section -->
 <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-md">
 <div>
-<h2 class="text-headline-lg-mobile md:text-headline-lg font-headline-lg-mobile md:font-headline-lg text-on-surface">Ventas y Facturación</h2>
+<h2 class="text-2xl sm:text-headline-lg-mobile md:text-headline-lg font-headline-lg-mobile md:font-headline-lg text-on-surface">Ventas y Facturación</h2>
 <p class="text-body-sm font-body-sm text-on-surface-variant mt-1">Gestiona las ventas, facturas y pagos de CARPINTEC desde un solo lugar.</p>
 </div>
                 <!-- INICIO: Botón Nueva Factura en color beige (#D2B48C) -->
-                <button type="button" onclick="abrirModalFactura()" class="inline-flex items-center gap-2 px-4 py-2 bg-[#D2B48C] hover:brightness-95 text-black font-bold rounded-lg shadow-sm transition-all" style="background-color: #D2B48C; color: #000000;">
+                <button type="button" onclick="abrirModalFactura()" class="w-full md:w-auto justify-center inline-flex items-center gap-2 px-4 py-2.5 bg-[#D2B48C] hover:brightness-95 text-black font-bold rounded-lg shadow-sm transition-all" style="background-color: #D2B48C; color: #000000;">
                     <span class="material-symbols-outlined text-[18px] text-black">add</span> Nueva Factura
                 </button>
                 <!-- FIN: Botón Nueva Factura en color beige (#D2B48C) -->

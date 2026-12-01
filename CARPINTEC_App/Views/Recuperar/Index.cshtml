@@ -152,6 +152,34 @@
             color: #8b4513;
             text-decoration: underline;
         }
+
+        /* ============================================================================
+         * Archivo modificado: Views/Recuperar/Index.cshtml
+         * Cambio responsive realizado: Media query para móviles (background-attachment,
+         * padding de tarjeta, inputs 16px para evitar zoom en iOS).
+         * Por qué fue necesario: Adaptar correctamente el formulario a celulares.
+         * Confirmación: No altera el envío POST a BuscarCorreo.
+         * ============================================================================ */
+        @@media (max-width: 576px) {
+            body {
+                background-attachment: scroll;
+                padding: 14px;
+            }
+            .contenedor {
+                padding: 24px 18px;
+                border-radius: 14px;
+            }
+            h2 {
+                font-size: 22px;
+            }
+            input {
+                font-size: 16px;
+            }
+            button {
+                font-size: 15px;
+                padding: 12px;
+            }
+        }
     </style>
 
 </head>

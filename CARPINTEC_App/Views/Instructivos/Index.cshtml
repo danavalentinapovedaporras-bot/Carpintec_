@@ -109,7 +109,15 @@
                 }
     </style>
 </head>
-<body class="font-body-md text-on-surface">
+@* ============================================================================
+   Archivo modificado: Views/Instructivos/Index.cshtml
+   Cambio responsive realizado: Agregado overflow-x-hidden al body, tipografía
+   escalable (text-2xl sm:text-headline-lg md:text-display-lg) y padding
+   adaptable en tarjetas (p-5 sm:p-6 md:p-8).
+   Por qué fue necesario: Mejorar lectura en móviles y evitar texto gigante en H1.
+   Confirmación: Conserva intactos enlaces PDF y barra de navegación inferior.
+   ============================================================================ *@
+<body class="font-body-md text-on-surface overflow-x-hidden">
     <!-- TopAppBar -->
     <header class="bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container w-full top-0 left-0 border-b-4 border-primary dark:border-primary-container z-50 sticky">
         <div class="flex items-center justify-between px-margin-mobile md:px-margin-desktop py-4 w-full">
@@ -135,18 +143,18 @@
     </header>
     <main class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12 md:py-20 mb-24">
         <!-- Hero Section -->
-        <section class="mb-16 max-w-3xl">
-            <h1 class="font-display-lg text-display-lg text-primary mb-6 md:text-display-lg text-headline-lg-mobile">
+        <section class="mb-10 sm:mb-16 max-w-3xl">
+            <h1 class="text-2xl sm:text-headline-lg md:font-display-lg md:text-display-lg font-bold text-primary mb-4 sm:mb-6">
                 Centro de Instructivos
             </h1>
-            <p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+            <p class="font-body-lg text-base sm:text-body-lg text-on-surface-variant leading-relaxed">
                 Nuestra pasión por la madera no termina cuando el mueble sale del taller. Descubre cómo mantener la esencia natural de tus piezas artesanales y aprende las mejores técnicas para integrar nuevos diseños en tu hogar con precisión profesional.
             </p>
         </section>
         <!-- Bento Grid / Cards Section -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
             <!-- Card 1: Guía de Madera -->
-            <div class="artisan-card bg-surface-container-lowest border-4 border-primary p-base md:p-8 flex flex-col h-full rounded-lg">
+            <div class="artisan-card bg-surface-container-lowest border-4 border-primary p-5 sm:p-6 md:p-8 flex flex-col h-full rounded-lg">
                 <div class="bg-tertiary-fixed text-primary w-16 h-16 rounded-lg flex items-center justify-center mb-6">
                     <span class="material-symbols-outlined text-4xl" data-icon="menu_book">menu_book</span>
                 </div>
@@ -167,7 +175,7 @@
                 </a>
             </div>
             <!-- Card 2: Instructivo de Medición -->
-            <div class="artisan-card bg-surface-container-lowest border-4 border-primary p-base md:p-8 flex flex-col h-full rounded-lg">
+            <div class="artisan-card bg-surface-container-lowest border-4 border-primary p-5 sm:p-6 md:p-8 flex flex-col h-full rounded-lg">
                 <div class="bg-tertiary-fixed text-primary w-16 h-16 rounded-lg flex items-center justify-center mb-6">
                     <span class="material-symbols-outlined text-4xl" data-icon="straighten">straighten</span>
                 </div>

@@ -59,6 +59,24 @@
             padding: 20px;
             margin-top: 15px;
         }
+
+        /* ============================================================================
+         * Archivo modificado: Views/Usuarios/NuevoUsuario.cshtml
+         * Cambio responsive realizado: Media query móvil (<= 576px) para adaptar
+         * padding de .contenedor y .seccion-empleado.
+         * Por qué fue necesario: Evitar márgenes excesivos en pantallas de celular.
+         * Confirmación: Conserva intacto el formulario NuevoUsuario y JS de rol.
+         * ============================================================================ */
+        @@media (max-width: 576px) {
+            .contenedor {
+                margin: 16px auto;
+                padding: 20px 16px;
+                border-radius: 16px;
+            }
+            .seccion-empleado {
+                padding: 14px;
+            }
+        }
     </style>
 </head>
 

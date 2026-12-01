@@ -115,35 +115,46 @@
             }
     </style>
 </head>
-<body class="bg-background font-body-md text-on-background min-h-screen pb-24">
+@* ============================================================================
+   Archivo modificado: Views/Factura/Index.cshtml
+   Cambio responsive realizado:
+     - Agregado overflow-x-hidden al body, paddings móviles (p-4 sm:p-8 md:p-12),
+       título escalable (text-2xl sm:text-display-lg), botones flex-wrap y
+       cuadro de número de factura sin min-width fijo en celulares.
+   Por qué fue necesario:
+     - Evitar desbordamiento en celulares por min-w-[240px], texto 48px y padding 32px.
+   Confirmación:
+     - Conserva intacta la factura electrónica y el cálculo JS de totales.
+   ============================================================================ *@
+<body class="bg-background font-body-md text-on-background min-h-screen pb-24 overflow-x-hidden">
     <!-- TopAppBar -->
-    <header class="bg-primary flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop h-16 border-b-4 border-on-primary-fixed-variant docked full-width top-0 sticky z-50">
-        <div class="flex items-center gap-2">
-            <a class="flex items-center gap-1 text-black hover:opacity-70 transition-opacity mr-4" href="#"><span class="material-symbols-outlined text-[18px]">arrow_back</span><span class="font-semibold">Volver</span></a> necesito que el volver se devuelva a la anterior vista
-            <span class="font-headline-lg text-headline-lg font-bold text-on-primary">Carpintec</span>
+    <header class="bg-primary flex justify-between items-center w-full px-4 md:px-margin-desktop h-16 border-b-4 border-on-primary-fixed-variant docked full-width top-0 sticky z-50">
+        <div class="flex items-center gap-2 min-w-0">
+            <a class="flex items-center gap-1 text-black hover:opacity-70 transition-opacity mr-1 sm:mr-4 shrink-0" href="javascript:history.back()"><span class="material-symbols-outlined text-[18px]">arrow_back</span><span class="font-semibold text-sm sm:text-base">Volver</span></a>
+            <span class="font-headline-lg text-lg sm:text-headline-lg font-bold text-on-primary truncate">Carpintec</span>
         </div>
         <nav class="hidden md:flex gap-8">
             <a class="text-on-primary/80 font-label-md text-label-md hover:bg-secondary transition-colors px-3 py-2" href="#">Home</a>
             <a class="text-on-primary/80 font-label-md text-label-md hover:bg-secondary transition-colors px-3 py-2" href="#">Catálogo</a>
             <a class="text-on-primary font-bold border-b-2 border-on-primary font-label-md text-label-md px-3 py-2" href="#">Cotizaciones</a>
         </nav>
-        <button class="bg-surface-container-highest text-primary font-bold rounded-full px-6 py-2 text-label-md hover:bg-secondary-container transition-all">
+        <button class="bg-surface-container-highest text-primary font-bold rounded-full px-4 sm:px-6 py-1.5 sm:py-2 text-xs sm:text-label-md hover:bg-secondary-container transition-all shrink-0">
             Contacto
         </button>
     </header>
-    <main class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12">
+    <main class="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-8 sm:py-12">
         <!-- Dashboard Header -->
-        <div class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="mb-8 sm:mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6">
             <div>
                 <span class="text-primary font-bold tracking-widest uppercase text-xs mb-2 block">Documento de Venta</span>
-                <h1 class="font-display-lg text-display-lg text-primary">Factura Electrónica</h1>
+                <h1 class="text-2xl sm:text-3xl md:font-display-lg md:text-display-lg text-primary font-bold">Factura Electrónica</h1>
             </div>
-            <div class="flex gap-4">
-                <button class="flex items-center gap-2 bg-white border-2 border-primary text-primary px-6 py-3 font-bold hover:bg-secondary-container transition-all" onclick="window.print()">
+            <div class="flex flex-wrap gap-3 sm:gap-4">
+                <button class="flex-1 sm:flex-none justify-center flex items-center gap-2 bg-white border-2 border-primary text-primary px-4 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-base font-bold hover:bg-secondary-container transition-all" onclick="window.print()">
                     <span class="material-symbols-outlined">download</span>
                     DESCARGAR PDF
                 </button>
-                <button class="flex items-center gap-2 bg-primary text-on-primary px-6 py-3 font-bold hover:bg-secondary transition-all">
+                <button class="flex-1 sm:flex-none justify-center flex items-center gap-2 bg-primary text-on-primary px-4 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-base font-bold hover:bg-secondary transition-all">
                     <span class="material-symbols-outlined">home</span>
                     INICIO
                 </button>
@@ -154,20 +165,20 @@
             <!-- Decorative wood grain pattern overlay -->
             <div class="absolute inset-0 wood-texture pointer-events-none opacity-40"></div>
             <!-- Invoice Header Section -->
-            <div class="relative z-10 p-8 md:p-12 border-b-2 border-primary bg-surface-container-low">
-                <div class="flex flex-col md:flex-row justify-between gap-8">
-                    <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
-                        <img alt="Carpintec Logo" class="w-32 h-32 object-contain border-4 border-primary p-2 bg-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVt4rQtmfyS2VawFpyJs1VDLhqT671e-UTWS8CnKWk63C5LmkOpIo8HrpCClvd_ZldTowyDEVLYrB8ayxQO_G49TQRolK17vwlQcLz-TmYkM1nbZJ-n3LkMkQViCpi8qqHv7_AYEEuQ4o3IJ11AA2owbZrKaSnLS_-T9sPKkFm89zkBOpzGARyfKHhLuugz6p8wHTSsWznPMU7H5kp-iNMg1qTg1IptP9pJc8jO5Rzsh1ef1DE5hKmhlRKUuCOB2TYcNYEzQG5HOtI">
+            <div class="relative z-10 p-5 sm:p-8 md:p-12 border-b-2 border-primary bg-surface-container-low">
+                <div class="flex flex-col md:flex-row justify-between gap-6 sm:gap-8">
+                    <div class="flex flex-col md:flex-row items-center md:items-start gap-4 sm:gap-6">
+                        <img alt="Carpintec Logo" class="w-24 h-24 sm:w-32 sm:h-32 object-contain border-4 border-primary p-2 bg-white" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVt4rQtmfyS2VawFpyJs1VDLhqT671e-UTWS8CnKWk63C5LmkOpIo8HrpCClvd_ZldTowyDEVLYrB8ayxQO_G49TQRolK17vwlQcLz-TmYkM1nbZJ-n3LkMkQViCpi8qqHv7_AYEEuQ4o3IJ11AA2owbZrKaSnLS_-T9sPKkFm89zkBOpzGARyfKHhLuugz6p8wHTSsWznPMU7H5kp-iNMg1qTg1IptP9pJc8jO5Rzsh1ef1DE5hKmhlRKUuCOB2TYcNYEzQG5HOtI">
                         <div class="text-center md:text-left">
-                            <h2 class="font-headline-lg text-headline-lg text-primary">CARPINTEC S.A.S</h2>
+                            <h2 class="font-headline-lg text-xl sm:text-headline-lg text-primary">CARPINTEC S.A.S</h2>
                             <p class="font-label-md text-label-md text-on-surface-variant font-bold">NIT: 901.432.556-1</p>
-                            <p class="font-body-md text-body-md text-on-surface-variant mt-2">Calle de los Artesanos #45-12<br>Cali, Valle del Cauca, Colombia</p>
-                            <p class="font-body-md text-body-md text-on-surface-variant">Tel: +57 300 123 4567</p>
+                            <p class="font-body-md text-sm sm:text-body-md text-on-surface-variant mt-2">Calle de los Artesanos #45-12<br>Cali, Valle del Cauca, Colombia</p>
+                            <p class="font-body-md text-sm sm:text-body-md text-on-surface-variant">Tel: +57 300 123 4567</p>
                         </div>
                     </div>
-                    <div class="bg-primary p-8 text-center md:text-right min-w-[240px]">
+                    <div class="bg-primary p-5 sm:p-8 text-center md:text-right min-w-0 sm:min-w-[240px]">
                         <p class="text-on-primary font-bold text-label-md uppercase tracking-widest">Factura No.</p>
-                        <p class="text-on-primary font-display-lg text-display-lg mt-1">#2024-089</p>
+                        <p class="text-on-primary text-2xl sm:font-display-lg sm:text-display-lg font-bold mt-1">#2024-089</p>
                         <div class="mt-4 pt-4 border-t border-on-primary/30">
                             <p class="text-on-primary/80 text-xs">Fecha de Emisión</p>
                             <p class="text-on-primary font-bold">25 de Octubre, 2024</p>

@@ -264,10 +264,21 @@
             </div>
         </div> <!-- AQUÍ SE CIERRA CORRECTAMENTE EL GRID DE LAS 3 TARJETAS -->
         <!-- 2. Filter Bar (Ahora está fuera del grid y abarca el 100% de ancho) -->
+@* ============================================================================
+   Archivo modificado: Views/Cotizaciones/Index.cshtml
+   Cambio responsive realizado:
+     - Filtros por estado con flex-wrap para evitar desbordamiento en celulares.
+     - Modal #modalNuevaCotizacion con padding responsive, cabecera apilable en
+       móviles (flex-col sm:flex-row) y título escalable (text-2xl sm:text-4xl).
+   Por qué fue necesario:
+     - Las píldoras de estado y cabecera del modal se desbordaban en <= 480px.
+   Confirmación:
+     - Conserva intactas rutas, filtros, DataTable y lógica JS de cotización.
+   ============================================================================ *@
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 w-full">
             <!-- Filtros por Estado -->
             <!-- INICIO: Filtros con estado activo en beige (#D2B48C) -->
-            <div class="flex items-center gap-2 mb-4 sm:mb-0">
+            <div class="flex flex-wrap items-center gap-2 mb-2 sm:mb-0">
                 <a href="@Url.Action("Index", new { estado = "Todas" })"
                    class="px-4 py-2 rounded-full text-sm font-semibold transition-colors @(ViewBag.EstadoActual == "Todas" ? "bg-[#D2B48C] text-black font-bold" : "bg-gray-100 text-gray-700 hover:bg-gray-200")" @(ViewBag.EstadoActual == "Todas" ? "style=\"background-color: #D2B48C; color: #000;\"" : "")>
                     Todas
@@ -438,30 +449,30 @@
     <!-- ========================================== -->
     <!-- MODAL DE NUEVA COTIZACIÓN (100% FUNCIONAL Y EDITABLE) -->
     <!-- ========================================== -->
-    <div id="modalNuevaCotizacion" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/50 backdrop-blur-sm flex justify-center items-center p-4 md:p-6">
+    <div id="modalNuevaCotizacion" class="fixed inset-0 z-50 hidden overflow-y-auto bg-black/50 backdrop-blur-sm flex justify-center items-center p-2 sm:p-4 md:p-6">
 
         <!-- Contenedor interno del modal -->
-        <div class="bg-[#f7efe9] w-full max-w-[1400px] rounded-2xl shadow-2xl overflow-hidden relative max-h-[90vh] overflow-y-auto">
+        <div class="bg-[#f7efe9] w-full max-w-[1400px] rounded-2xl shadow-2xl overflow-hidden relative max-h-[92vh] overflow-y-auto">
 
             <!-- Botón flotante para cerrar la ventana -->
-            <button type="button" onclick="cerrarModalCotizacion()" class="absolute top-6 right-6 z-10 w-10 h-10 bg-white border border-[#e5d8d3] rounded-full flex items-center justify-center text-on-surface hover:bg-gray-100 transition-colors shadow-md">
+            <button type="button" onclick="cerrarModalCotizacion()" class="absolute top-3 right-3 sm:top-6 sm:right-6 z-10 w-10 h-10 bg-white border border-[#e5d8d3] rounded-full flex items-center justify-center text-on-surface hover:bg-gray-100 transition-colors shadow-md">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
 
             <!-- Contenido del Formulario -->
-            <main class="max-w-[1400px] mx-auto p-6 md:p-8 lg:p-10">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <main class="max-w-[1400px] mx-auto p-4 sm:p-6 md:p-8 lg:p-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
 
                     <!-- Left Column (Form Area) -->
                     <div class="lg:col-span-8 space-y-6">
 
                         <!-- Header Info -->
-                        <div class="flex justify-between items-start mb-8">
+                        <div class="flex flex-col sm:flex-row justify-between items-start gap-3 mb-6 sm:mb-8 pr-10 sm:pr-0">
                             <div>
-                                <h2 class="text-4xl font-extrabold text-on-surface mb-2">NUEVA <span class="text-[#b57a55]">COTIZACIÓN</span></h2>
-                                <p class="text-on-surface-variant">Define los detalles técnicos para tu pieza personalizada.</p>
+                                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-on-surface mb-2">NUEVA <span class="text-[#b57a55]">COTIZACIÓN</span></h2>
+                                <p class="text-sm sm:text-base text-on-surface-variant">Define los detalles técnicos para tu pieza personalizada.</p>
                             </div>
-                            <div class="text-right flex flex-col gap-2">
+                            <div class="text-left sm:text-right flex flex-row sm:flex-col items-center sm:items-end gap-2">
                                 <span class="bg-surface-container-low px-4 py-2 rounded-lg font-bold text-sm text-on-surface">COT-2024-045</span>
                                 <span class="text-sm font-semibold text-on-surface-variant flex items-center justify-end gap-2">
                                     <i class="fa-regular fa-calendar text-outline"></i> 20 MAY 2024

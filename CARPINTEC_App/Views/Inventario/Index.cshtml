@@ -599,7 +599,18 @@
     <!-- ============================================================== -->
     <!-- MODAL 1: SOLICITAR REPOSICIÓN DE INVENTARIO                     -->
     <!-- ============================================================== -->
-    <dialog id="modalReposicion" class="rounded-2xl p-0 shadow-2xl backdrop:bg-black/50 w-full max-w-xl border border-gray-200 text-left">
+    @* ============================================================================
+   Archivo modificado: Views/Inventario/Index.cshtml
+   Cambio responsive realizado:
+     - Modales <dialog> con ancho máximo adaptable en móviles (w-[94vw]) y scroll
+       vertical interno (max-h-[90vh] overflow-y-auto).
+   Por qué fue necesario:
+     - Evitar que los diálogos toquen los bordes o se recorten en celulares bajos.
+   Confirmación:
+     - Conserva intactas todas las acciones de Inventario (ajustar stock, crear,
+       editar, reposición y exportar Excel).
+   ============================================================================ *@
+<dialog id="modalReposicion" class="rounded-2xl p-0 shadow-2xl backdrop:bg-black/50 w-[94vw] max-w-xl max-h-[90vh] overflow-y-auto border border-gray-200 text-left">
         <div class="bg-white p-6 max-h-[90vh] overflow-y-auto text-gray-900 text-sm">
             <!-- Cabecera -->
             <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
@@ -728,7 +739,7 @@
     <!-- ============================================================== -->
     <!-- MODAL 2: AJUSTE RÁPIDO DE STOCK (+ ENTRADA / - SALIDA)         -->
     <!-- ============================================================== -->
-    <dialog id="modalAjusteStock" class="rounded-2xl p-0 shadow-2xl backdrop:bg-black/50 w-full max-w-md border border-gray-200 text-left">
+    <dialog id="modalAjusteStock" class="rounded-2xl p-0 shadow-2xl backdrop:bg-black/50 w-[94vw] max-w-md max-h-[90vh] overflow-y-auto border border-gray-200 text-left">
         <div class="bg-white p-6 text-gray-900 text-sm">
             <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
                 <div class="flex items-center gap-2.5">
@@ -802,7 +813,7 @@
     <!-- ============================================================== -->
     <!-- MODAL 3: REGISTRO DE NUEVO MATERIAL (RÁPIDO)                   -->
     <!-- ============================================================== -->
-    <dialog id="modalNuevoMaterial" class="rounded-2xl p-0 shadow-2xl backdrop:bg-black/50 w-full max-w-xl border border-gray-200 text-left">
+    <dialog id="modalNuevoMaterial" class="rounded-2xl p-0 shadow-2xl backdrop:bg-black/50 w-[94vw] max-w-xl max-h-[90vh] overflow-y-auto border border-gray-200 text-left">
         <div class="bg-white p-6 max-h-[90vh] overflow-y-auto text-gray-900 text-sm">
             <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
                 <div class="flex items-center gap-2.5">
@@ -903,7 +914,7 @@
     <!-- ============================================================== -->
     <!-- MODAL 4: EDICIÓN RÁPIDA DE MATERIAL                            -->
     <!-- ============================================================== -->
-    <dialog id="modalEditarRapido" class="rounded-2xl p-0 shadow-2xl backdrop:bg-black/50 w-full max-w-xl border border-gray-200 text-left">
+    <dialog id="modalEditarRapido" class="rounded-2xl p-0 shadow-2xl backdrop:bg-black/50 w-[94vw] max-w-xl max-h-[90vh] overflow-y-auto border border-gray-200 text-left">
         <div class="bg-white p-6 max-h-[90vh] overflow-y-auto text-gray-900 text-sm">
             <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
                 <div class="flex items-center gap-2.5">

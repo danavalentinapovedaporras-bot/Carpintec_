@@ -148,20 +148,32 @@
         </style>
         <div class="absolute inset-0 bg-overlay"></div>
     </div>
+@* ============================================================================
+   Archivo modificado: Views/Login/Index.cshtml
+   Cambio responsive realizado:
+     - Ajuste de tamaño tipográfico y padding en pestañas (Cliente/Admin/Empleado),
+       tarjeta glassmorphism, botones, insignia de seguridad y footer para
+       móviles pequeños (320px-480px) y tablets sin alterar el diseño original.
+   Por qué fue necesario:
+     - Evitar que la palabra "Administrador" a 20px desborde las pestañas en
+       pantallas de celular y mejorar la legibilidad en iPhone/Android.
+   Confirmación:
+     - Conserva intacta la lógica de switchTab, togglePassword, rutas y form POST.
+   ============================================================================ *@
     <!-- Main Content -->
-    <main class="flex-grow flex items-center justify-center px-margin-mobile py-12 relative z-10">
+    <main class="flex-grow flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12 relative z-10">
         <div class="w-full max-w-lg">
             @if (TempData["Error"] != null)
             {
-                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-4" role="alert">
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg mb-4 text-sm sm:text-base" role="alert">
                     <strong>Error:</strong> @TempData["Error"]
                 </div>
             }
             <!-- Brand Header -->
-            <div class="flex flex-col items-center mb-10">
+            <div class="flex flex-col items-center mb-6 sm:mb-10 text-center">
                 <div class="flex items-center gap-2">
                     <img alt="Carpintec Logo"
-                         class="h-8 w-8 object-contain mr-2"
+                         class="h-8 w-8 object-contain mr-1 sm:mr-2"
                          src="~/images/logo.png">
 
                     <span class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg font-bold text-on-primary dark:text-on-primary-container tracking-tight">
@@ -169,32 +181,32 @@
                     </span>
                 </div>
 
-                <p class="font-label-md text-label-md text-white/90 uppercase tracking-[0.3em] mt-2 drop-shadow-md">Muebles con Alma</p>
+                <p class="font-label-md text-xs sm:text-label-md text-white/90 uppercase tracking-[0.2em] sm:tracking-[0.3em] mt-2 drop-shadow-md">Muebles con Alma</p>
             </div>
             <!-- Glassmorphism Card -->
             <div class="glass-container rounded-xl overflow-hidden">
                 <!-- Three Tabs Navigation -->
                 <div class="flex bg-white/20">
-                    <button class="flex-1 py-4 font-title-md text-title-md transition-all duration-300 tab-inactive hover:bg-white/30"
+                    <button class="flex-1 py-3 sm:py-4 px-1 sm:px-2 text-xs sm:text-base md:text-title-md font-semibold transition-all duration-300 tab-inactive hover:bg-white/30 truncate"
                             id="tab-cliente"
                             onclick="switchTab('cliente')">
                         Cliente
                     </button>
 
-                    <button class="flex-1 py-4 font-title-md text-title-md transition-all duration-300 tab-inactive hover:bg-white/30"
+                    <button class="flex-1 py-3 sm:py-4 px-1 sm:px-2 text-xs sm:text-base md:text-title-md font-semibold transition-all duration-300 tab-inactive hover:bg-white/30 truncate"
                             id="tab-admin"
                             onclick="switchTab('admin')">
                         Administrador
                     </button>
 
-                    <button class="flex-1 py-4 font-title-md text-title-md transition-all duration-300 tab-active"
+                    <button class="flex-1 py-3 sm:py-4 px-1 sm:px-2 text-xs sm:text-base md:text-title-md font-semibold transition-all duration-300 tab-active truncate"
                             id="tab-empleado"
                             onclick="switchTab('empleado')">
                         Empleado
                     </button>
                 </div>
                 <!-- Card Content Area -->
-                <div class="p-8 md:p-10">
+                <div class="p-5 sm:p-8 md:p-10">
                     <form class="space-y-6" id="login-form" method="post" action="@Url.Action("Ingresar", "Login")">
                         <input type="hidden" id="rol_input" name="rol" value="empleado" />
                         <!-- Dynamic Role Field -->
@@ -229,13 +241,13 @@
                             </a>
                         </div>
                         <!-- Login Button -->
-                        <button class="w-full bg-primary hover:bg-secondary text-white font-title-md text-title-md py-4 rounded-lg shadow-lg transform active:scale-[0.98] transition-all duration-200 uppercase tracking-widest font-bold" type="submit">
+                        <button class="w-full bg-primary hover:bg-secondary text-white font-title-md text-base sm:text-title-md py-3.5 sm:py-4 rounded-lg shadow-lg transform active:scale-[0.98] transition-all duration-200 uppercase tracking-widest font-bold" type="submit">
                             Iniciar Sesión
                         </button>
                     </form>
                     <!-- Signup Section (Conditional) -->
                     <div class="transition-opacity-transform opacity-100" id="signup-container" style="opacity: 1; transform: translateY(0px);">
-                        <div class="relative my-8">
+                        <div class="relative my-6 sm:my-8">
                             <div class="absolute inset-0 flex items-center">
                                 <span class="w-full border-t border-outline-variant/40"></span>
                             </div>
@@ -244,10 +256,10 @@
                             </div>
                         </div>
                         <div class="text-center">
-                            <p class="font-body-md text-body-md text-on-surface-variant mb-4">¿Eres nuevo en Carpintec?</p>
+                            <p class="font-body-md text-sm sm:text-body-md text-on-surface-variant mb-4">¿Eres nuevo en Carpintec?</p>
                             <a asp-controller="Registro"
                                asp-action="Index"
-                               class="inline-block w-full py-3.5 border-2 border-primary text-primary font-title-md text-title-md rounded-lg hover:bg-primary hover:text-white transition-all duration-300 font-bold uppercase tracking-wider">
+                               class="inline-block w-full py-3 sm:py-3.5 border-2 border-primary text-primary font-title-md text-sm sm:text-title-md rounded-lg hover:bg-primary hover:text-white transition-all duration-300 font-bold uppercase tracking-wider">
                                 Crear una cuenta
                             </a>
                         </div>
@@ -255,7 +267,7 @@
                 </div>
             </div>
             <!-- Security Badges -->
-            <div class="mt-8 flex justify-center items-center gap-8 text-white/80 drop-shadow-md">
+            <div class="mt-6 sm:mt-8 flex flex-wrap justify-center items-center gap-4 sm:gap-8 text-white/80 drop-shadow-md">
                 <div class="flex items-center gap-1.5 group cursor-default">
                     <span class="material-symbols-outlined text-[20px] group-hover:scale-110 transition-transform">verified_user</span>
                     <span class="text-[12px] font-label-md font-medium uppercase tracking-wider">SSL Seguro</span>
@@ -268,9 +280,9 @@
         </div>
     </main>
     <!-- Footer -->
-    <footer class="w-full py-8 px-margin-mobile flex flex-col items-center gap-4 border-t border-white/10 bg-black/40 backdrop-blur-xl relative z-10">
-        <p class="font-body-md text-body-md text-white/70 text-center">© 2024 Carpintec Artesanal. Muebles con Alma.</p>
-        <div class="flex gap-8">
+    <footer class="w-full py-6 sm:py-8 px-4 flex flex-col items-center gap-3 sm:gap-4 border-t border-white/10 bg-black/40 backdrop-blur-xl relative z-10">
+        <p class="font-body-md text-xs sm:text-body-md text-white/70 text-center">© 2024 Carpintec Artesanal. Muebles con Alma.</p>
+        <div class="flex flex-wrap justify-center gap-4 sm:gap-8">
             <a class="font-label-md text-label-md text-white/50 hover:text-white transition-colors" href="#">Privacidad</a>
             <a class="font-label-md text-label-md text-white/50 hover:text-white transition-colors" href="#">Términos</a>
             <a class="font-label-md text-label-md text-white/50 hover:text-white transition-colors" href="#">Soporte</a>

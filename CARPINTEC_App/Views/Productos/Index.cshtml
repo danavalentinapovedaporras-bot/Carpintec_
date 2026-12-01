@@ -172,12 +172,25 @@
         @* ============================================================
            SECCIÓN: Encabezado de página + Botón Nuevo Producto
            ============================================================ *@
-        <div class="py-6 space-y-4">
+@* ============================================================================
+   Archivo modificado: Views/Productos/Index.cshtml
+   Cambio responsive realizado:
+     - Grilla de estadísticas en grid-cols-2 md:grid-cols-4.
+     - Grilla de tarjetas de productos en grid-cols-1 sm:grid-cols-2 lg:grid-cols-4
+       para evitar compresión en móviles estrechos.
+     - Botones superiores apilables en pantallas muy pequeñas (flex-col sm:flex-row).
+     - Grilla de detalles del modal (#modal-detalles) en grid-cols-1 sm:grid-cols-2.
+   Por qué fue necesario:
+     - En celulares de 320px-375px dos columnas con botones internos se comprimían.
+   Confirmación:
+     - Conserva intactos modales, AJAX (abrirModalEditar/Detalles) y filtros.
+   ============================================================================ *@
+        <div class="py-4 sm:py-6 space-y-4">
             <div>
-                <h1 class="font-headline-lg-mobile text-headline-lg-mobile text-wood-dark">Catálogo de Productos</h1>
-                <p class="text-on-surface-variant font-body-md">Administre y gestione el catálogo de productos de Carpintec.</p>
+                <h1 class="font-headline-lg-mobile text-2xl sm:text-headline-lg-mobile text-wood-dark">Catálogo de Productos</h1>
+                <p class="text-on-surface-variant font-body-md text-sm sm:text-base">Administre y gestione el catálogo de productos de Carpintec.</p>
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-col sm:flex-row gap-2">
                 @* Botón Exportar *@
                 <button class="flex-1 bg-surface-container-lowest border border-outline-variant py-2.5 rounded-xl font-label-sm flex items-center justify-center gap-2 hover:bg-surface-container transition-all">
                     <span class="material-symbols-outlined text-[18px]">download</span>
@@ -197,7 +210,7 @@
         @* ============================================================
            SECCIÓN: Tarjetas de estadísticas (datos dinámicos de ViewBag)
            ============================================================ *@
-        <div class="grid grid-cols-2 gap-3 mb-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
             @* Tarjeta: Total de productos *@
             <div class="bg-surface-container-lowest p-4 rounded-xl border border-border-subtle shadow-sm">
                 <p class="text-on-surface-variant font-label-sm mb-1 uppercase tracking-wider text-[10px]">Total</p>
@@ -252,7 +265,7 @@
         @* ============================================================
            SECCIÓN: Grilla de productos (datos dinámicos del Model)
            ============================================================ *@
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="grilla-productos">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="grilla-productos">
 
             @* Si no hay productos, mostrar mensaje *@
             @if (!Model.Any())
@@ -666,7 +679,7 @@
                     <span id="detalle-estado" class="text-[10px] font-bold px-3 py-1 rounded-full uppercase"></span>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                     <div class="bg-surface-gray p-3 rounded-lg">
                         <p class="text-on-surface-variant text-xs mb-1">Categoría</p>
                         <p class="font-bold" id="detalle-categoria">—</p>

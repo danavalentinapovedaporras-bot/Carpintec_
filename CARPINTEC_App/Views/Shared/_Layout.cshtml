@@ -46,15 +46,42 @@
 
 <body>
 
-    <div class="d-flex">
+@* ============================================================================
+   Archivo modificado: Views/Shared/_Layout.cshtml
+   Cambio responsive realizado:
+     - Sustitución del contenedor fijo flex + sidebar de 270px por estructura
+       adaptable (.carpintec-shell, .sidebar-carpintec drawer móvil, .sidebar-backdrop).
+     - Botón hamburguesa (#btnSidebarToggle) en topbar visible en pantallas < 992px
+       y botón cerrar (#btnSidebarClose) dentro del drawer móvil.
+     - Adaptación responsive del header superior y del chatbot flotante.
+   Por qué fue necesario:
+     - En tablets y celulares el sidebar fijo ocupaba 270px y comprimía o rompía
+       el contenido principal y generaba desplazamiento horizontal.
+   Confirmación:
+     - Se conservan intactos permisos por rol/cargo, rutas asp-controller/asp-action,
+       sesión de usuario y toda la lógica JS del Chatbot.
+   ============================================================================ *@
+
+    <div class="carpintec-shell">
+
+        <!-- Backdrop para Sidebar en móviles/tablets -->
+        <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
         <!-- Sidebar -->
-        <div class="sidebar-carpintec p-3 text-white" style="width:270px; min-height:100vh; background-color:#c39d7a;">
+        <aside id="sidebarCarpintec" class="sidebar-carpintec p-3 text-white position-relative" aria-label="Menú lateral de navegación">
+
+            <!-- Botón cerrar drawer en móvil -->
+            <button type="button"
+                    id="btnSidebarClose"
+                    class="sidebar-close-btn"
+                    aria-label="Cerrar menú lateral">
+                <i class="bi bi-x-lg"></i>
+            </button>
 
             <!-- Logo -->
-            <div class="flex flex-col items-center justify-center py-6">
-                <img src="~/images/logo.png" alt="Logo CARPINTEC" class="w-20 h-20 object-contain mb-2">
-                <h2 class="text-xl font-bold">CARPINTEC</h2>
+            <div class="sidebar-logo-box">
+                <img src="~/images/logo.png" alt="Logo CARPINTEC">
+                <h2>CARPINTEC</h2>
             </div>
 
 @{
@@ -238,53 +265,62 @@
 
             </ul>
 
-        </div>
+        </aside>
 
         <!-- Contenido -->
-        <div class="flex-grow-1">
-            <main class="flex-grow-1 p-4">
+        <div class="carpintec-main">
+            <div class="carpintec-topbar-wrap">
 
-                <!-- Barra superior -->
-                <header class="bg-white shadow-sm border-b px-8 py-4 flex justify-between items-center">
+                <!-- Barra superior responsive -->
+                <header class="carpintec-topbar">
 
-                    <div>
-                        <h1 class="text-2xl font-bold text-gray-800">
-                            Bienvenido, @(nombreUsuario.Split(' ')[0]) 👋
-                        </h1>
+                    <div class="carpintec-topbar-left">
+                        <button type="button"
+                                id="btnSidebarToggle"
+                                class="carpintec-hamburger"
+                                aria-label="Abrir menú lateral"
+                                aria-controls="sidebarCarpintec"
+                                aria-expanded="false">
+                            <i class="bi bi-list"></i>
+                        </button>
 
-                        <p class="text-gray-500 text-sm">
-                            @if (esAdmin)
-                            {
-                                <span>Sistema de Gestión CARPINTEC · Panel Administrativo</span>
-                            }
-                            else
-                            {
-                                <span>Panel Operativo · Puesto: <strong class="text-[#8c5338]">@cargoEmpleado</strong></span>
-                            }
-                        </p>
+                        <div>
+                            <h1 class="carpintec-topbar-title">
+                                Bienvenido, @(nombreUsuario.Split(' ')[0]) 👋
+                            </h1>
+
+                            <p class="carpintec-topbar-sub">
+                                @if (esAdmin)
+                                {
+                                    <span>Sistema de Gestión CARPINTEC · Panel Administrativo</span>
+                                }
+                                else
+                                {
+                                    <span>Panel Operativo · Puesto: <strong style="color:#8c5338;">@cargoEmpleado</strong></span>
+                                }
+                            </p>
+                        </div>
                     </div>
 
-                    <div class="flex items-center gap-4">
+                    <div class="carpintec-topbar-right">
 
-                        <span class="font-semibold text-gray-700 px-3 py-1 bg-gray-100 rounded-full text-xs">
+                        <span class="carpintec-role-badge">
                             @(esAdmin ? "Administrador" : cargoEmpleado)
                         </span>
 
                         <a asp-controller="Login"
                            asp-action="CerrarSesion"
-                           class="text-white px-4 py-2 rounded-lg"
-                           style="background-color: #442a22; text-decoration: none;"
-                           onmouseover="this.style.backgroundColor='#5a382d'"
-                           onmouseout="this.style.backgroundColor='#442a22'">
-                            Cerrar sesión
+                           class="carpintec-logout-btn">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Cerrar sesión</span>
                         </a>
 
                     </div>
 
                 </header>
 
-            </main>
-            <div class="container-fluid p-4">
+            </div>
+            <div class="container-fluid carpintec-content">
                 @RenderBody()
             </div>
 

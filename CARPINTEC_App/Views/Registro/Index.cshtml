@@ -204,6 +204,36 @@
                     text-decoration: underline;
                 }
 
+            /* ============================================================================
+             * Archivo modificado: Views/Registro/Index.cshtml
+             * Cambio responsive realizado: Media queries para móviles (padding, fuentes,
+             * background-attachment: scroll en iOS/Android e inputs 16px anti-zoom).
+             * Por qué fue necesario: Evitar zoom automático en iPhone y mejorar espaciado.
+             * Confirmación: No altera lógica, validaciones ni rutas del formulario.
+             * ============================================================================ */
+            @@media (max-width: 576px) {
+                body {
+                    background-attachment: scroll;
+                    padding: 14px;
+                }
+                .contenedor {
+                    padding: 24px 18px;
+                    border-radius: 14px;
+                }
+                h2 {
+                    font-size: 22px;
+                    margin-bottom: 16px;
+                }
+                input {
+                    font-size: 16px;
+                    padding: 11px 12px;
+                }
+                .btn-crear {
+                    font-size: 15px;
+                    padding: 12px;
+                }
+            }
+
     </style>
 
 </head>

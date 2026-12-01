@@ -142,15 +142,28 @@
             }
     </style>
 </head>
-<body class="font-body-md text-body-md pb-24 lg:pb-0">
+@* ============================================================================
+   Archivo modificado: Views/Stock/Index.cshtml
+   Cambio responsive realizado:
+     - Agregado overflow-x-hidden en body y padding adaptable en main (px-4 sm:px-margin).
+     - Corrección de col-span-* a md:col-span-* en las filas de productos para
+       evitar columnas implícitas rotas en pantallas móviles (< 768px).
+     - Alineación y espaciado adaptable en barra inferior móvil.
+   Por qué fue necesario:
+     - En grid-cols-1 (móvil), col-span-5 forzaba 5 columnas minúsculas y rompía
+       el diseño de las tarjetas de stock.
+   Confirmación:
+     - No altera estructura, enlaces ni scripts de filtrado.
+   ============================================================================ *@
+<body class="font-body-md text-body-md pb-24 lg:pb-0 overflow-x-hidden">
     <!-- Top Navigation Bar -->
-    <nav class="fixed top-0 w-full z-50 bg-surface dark:bg-surface-dim shadow-sm flex items-center justify-between px-md py-sm">
+    <nav class="fixed top-0 w-full z-50 bg-surface dark:bg-surface-dim shadow-sm flex items-center justify-between px-4 sm:px-md py-sm">
         <div class="flex items-center gap-base">
             <span class="material-symbols-outlined text-primary cursor-pointer active:scale-95 duration-150 p-2 hover:bg-surface-variant transition-colors rounded-full">menu</span>
         </div>
         <div class="flex items-center gap-xs">
             <img alt="Logo Carpintec" class="h-8 w-8 object-contain" src="https://lh3.googleusercontent.com/aida/AP1WRLvUaCrJFCALtgbEPf7SexO3dwyQyy9YaZmq9hCOok-uD5opDKpSEW0oRRVraduCqwmn0bsBXebnTFD-Yuh-dmeEwIszpcFY25BjK60KgRDVR0ERxDeS3t_pZDSveomKdxQxUBmvxe4ZFfAkO5pBMzFfchL4LObOQzHri-ET1spGiVhQdy8d3Zvouez1CmVzPchhmPmxeGP8hu_zgQOFsEUPJlfL9hOe45B1R_0uCecqRZf-0K4Q-fmsIfCFIYhW8Y88ZXDRRPCd6g" />
-            <span class="font-headline-md text-headline-md font-bold text-primary tracking-tight">CARPINTEC</span>
+            <span class="font-headline-md text-xl sm:text-headline-md font-bold text-primary tracking-tight">CARPINTEC</span>
         </div>
         <div class="flex items-center gap-base">
             <div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary-fixed-dim font-bold overflow-hidden cursor-pointer active:scale-95 duration-150">
@@ -159,7 +172,7 @@
         </div>
     </nav>
     <!-- Main Content Canvas -->
-    <main class="max-w-7xl mx-auto px-margin pt-24 pb-12">
+    <main class="max-w-7xl mx-auto px-4 sm:px-margin pt-20 sm:pt-24 pb-12">
         <!-- Inventory Summary Cards (Bento-ish Grid) -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-lg">
             <!-- Total Items -->
@@ -224,120 +237,120 @@
             </div>
             <!-- List Items -->
             <!-- Item 1: American Oak -->
-            <div class="tonal-elevation-1 rounded-xl p-md grid grid-cols-1 md:grid-cols-12 items-center gap-md material-card-hover transition-all duration-300 group">
-                <div class="col-span-5 flex items-center gap-md">
+            <div class="tonal-elevation-1 rounded-xl p-4 sm:p-md grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-3 sm:gap-md material-card-hover transition-all duration-300 group">
+                <div class="md:col-span-5 flex items-center gap-3 sm:gap-md">
                     <div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
                         <img class="w-full h-full object-cover" data-alt="A close-up, high-resolution texture of premium American White Oak wood. The grain is fine and straight, with warm honey and cream tones. The lighting is soft and side-angled to emphasize the natural wood fibers, fitting perfectly into the Artisanal Precision design system which values tactile minimalism." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwRRdTxqbn5mzncQdM8SRCFxf_YqyBEq2jUR33M8nYRoMgsJosH13647HTSgc2siVGiflh-ganwtCnPWIViR0dgT9XOWwrqf91FHIASn6IyZ3-TzMJ2blVohuuJYEd1hJjToH8kKVaQLVX-GSgf-T9kCR5t6t-33Vlq58Pl805ut7i9QzorJ77vQHLQRyR9KXoh0poPEBUrHssB374arwMGgBm2PF-hSN1f2EbVcG1ku8ishpzVGte" />
                     </div>
-                    <div>
-                        <h4 class="font-headline-md text-body-lg font-bold text-primary">Roble Americano</h4>
+                    <div class="min-w-0">
+                        <h4 class="font-headline-md text-base sm:text-body-lg font-bold text-primary">Roble Americano</h4>
                         <p class="text-body-sm text-on-surface-variant">Calidad Premium A1 - 2" Espesor</p>
                     </div>
                 </div>
-                <div class="col-span-2 md:block hidden">
+                <div class="md:col-span-2 md:block hidden">
                     <span class="px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-xs font-semibold">Maderas</span>
                 </div>
-                <div class="col-span-2">
+                <div class="md:col-span-2">
                     <div class="font-bold text-primary">15 m³</div>
                     <div class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Inventario Físico</div>
                 </div>
-                <div class="col-span-2">
+                <div class="md:col-span-2">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-tertiary-fixed text-on-tertiary-fixed rounded-full text-xs font-bold">
                         <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
                         Disponible
                     </span>
                 </div>
-                <div class="col-span-1 text-right">
+                <div class="md:col-span-1 text-right self-end md:self-center">
                     <button class="p-2 hover:bg-surface-variant rounded-full text-primary transition-colors">
                         <span class="material-symbols-outlined">more_vert</span>
                     </button>
                 </div>
             </div>
             <!-- Item 2: Walnut Wood -->
-            <div class="tonal-elevation-1 rounded-xl p-md grid grid-cols-1 md:grid-cols-12 items-center gap-md material-card-hover transition-all duration-300 group">
-                <div class="col-span-5 flex items-center gap-md">
+            <div class="tonal-elevation-1 rounded-xl p-4 sm:p-md grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-3 sm:gap-md material-card-hover transition-all duration-300 group">
+                <div class="md:col-span-5 flex items-center gap-3 sm:gap-md">
                     <div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
                         <img class="w-full h-full object-cover" data-alt="A luxurious close-up of dark Walnut wood grain with deep chocolate tones and swirling, elegant patterns. The surface has a subtle satin sheen, reflecting professional workshop lighting. This material swatch embodies the 'Artisanal ERP' style, blending organic textures with high-end digital precision." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDpp7Y5A1Ksxcp_5Hj7tW2mb-CkPElDbAnBEtmXyXEFe4aWGZtpUwNTf2M_drIE5hORr0fkochwzmMFUzYwOBQNDtityvGGKU0ekcVmecbQsWYACW03QuKPsigkYa4Ks19LEyBrnlfXUHQ9d_8iS42iZbhScXSvkdym7WRfJ_wltYRE-gpphj0zXt0G2Ce7S1d_6pkGLPWNYCfKMlcMvHDMWzUXnAVHytN4aSuuLVWNF0T9PQvkSvEJ" />
                     </div>
-                    <div>
-                        <h4 class="font-headline-md text-body-lg font-bold text-primary">Madera de Nogal</h4>
+                    <div class="min-w-0">
+                        <h4 class="font-headline-md text-base sm:text-body-lg font-bold text-primary">Madera de Nogal</h4>
                         <p class="text-body-sm text-on-surface-variant">Importado - Secado al Horno</p>
                     </div>
                 </div>
-                <div class="col-span-2 md:block hidden">
+                <div class="md:col-span-2 md:block hidden">
                     <span class="px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-xs font-semibold">Maderas</span>
                 </div>
-                <div class="col-span-2">
+                <div class="md:col-span-2">
                     <div class="font-bold text-error">2.4 m³</div>
                     <div class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Punto de Re-pedido: 3 m³</div>
                 </div>
-                <div class="col-span-2">
+                <div class="md:col-span-2">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-100 text-orange-800 rounded-full text-xs font-bold">
                         <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
                         Stock Bajo
                     </span>
                 </div>
-                <div class="col-span-1 text-right">
+                <div class="md:col-span-1 text-right self-end md:self-center">
                     <button class="p-2 hover:bg-surface-variant rounded-full text-primary transition-colors">
                         <span class="material-symbols-outlined">more_vert</span>
                     </button>
                 </div>
             </div>
             <!-- Item 3: Brass Hinges -->
-            <div class="tonal-elevation-1 rounded-xl p-md grid grid-cols-1 md:grid-cols-12 items-center gap-md material-card-hover transition-all duration-300 group">
-                <div class="col-span-5 flex items-center gap-md">
+            <div class="tonal-elevation-1 rounded-xl p-4 sm:p-md grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-3 sm:gap-md material-card-hover transition-all duration-300 group">
+                <div class="md:col-span-5 flex items-center gap-3 sm:gap-md">
                     <div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 bg-surface-container-high flex items-center justify-center">
                         <img class="w-full h-full object-cover" data-alt="A collection of high-quality brushed brass cabinet hinges arranged neatly on a clean white surface. The metal has a soft, golden glow, indicating premium hardware. The image style is minimalist and sharp, focusing on industrial craftsmanship within a high-end carpentry context." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWMgXUmwYpuAbXvVgtIvQBddn9DqIVLMGxkZtPrPZbT2OHYRnqdZPNQt3Xcq63F5TVQ-hocjd-otLmjyMZWO-4blnffBp5xFq4eoZO2ekQ0jbNPQmqlidbEMRF5cD7HGp22kJ5M3_Gjf4MQuUwxVOpgKTewPXXQuopELffNHQrrp9pGLELcKSSMgT8Tk282dfCpkmjI5qjniNk4nImhR-TcTiSnHgQEY-EdAEayskG6zzNIUCHJzQr" />
                     </div>
-                    <div>
-                        <h4 class="font-headline-md text-body-lg font-bold text-primary">Bisagras de Latón</h4>
+                    <div class="min-w-0">
+                        <h4 class="font-headline-md text-base sm:text-body-lg font-bold text-primary">Bisagras de Latón</h4>
                         <p class="text-body-sm text-on-surface-variant">Cierre Suave - 35mm</p>
                     </div>
                 </div>
-                <div class="col-span-2 md:block hidden">
+                <div class="md:col-span-2 md:block hidden">
                     <span class="px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-xs font-semibold">Herrajes</span>
                 </div>
-                <div class="col-span-2">
+                <div class="md:col-span-2">
                     <div class="font-bold text-primary">240 uds.</div>
                     <div class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Cajas de 12 unidades</div>
                 </div>
-                <div class="col-span-2">
+                <div class="md:col-span-2">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-tertiary-fixed text-on-tertiary-fixed rounded-full text-xs font-bold">
                         <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
                         Disponible
                     </span>
                 </div>
-                <div class="col-span-1 text-right">
+                <div class="md:col-span-1 text-right self-end md:self-center">
                     <button class="p-2 hover:bg-surface-variant rounded-full text-primary transition-colors">
                         <span class="material-symbols-outlined">more_vert</span>
                     </button>
                 </div>
             </div>
             <!-- Item 4: Polyurethane Finish -->
-            <div class="tonal-elevation-1 rounded-xl p-md grid grid-cols-1 md:grid-cols-12 items-center gap-md material-card-hover transition-all duration-300 group">
-                <div class="col-span-5 flex items-center gap-md">
+            <div class="tonal-elevation-1 rounded-xl p-4 sm:p-md grid grid-cols-1 md:grid-cols-12 items-start md:items-center gap-3 sm:gap-md material-card-hover transition-all duration-300 group">
+                <div class="md:col-span-5 flex items-center gap-3 sm:gap-md">
                     <div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
                         <img class="w-full h-full object-cover" data-alt="A studio shot of professional-grade wood finish containers with elegant labels, set against a backdrop of finished wood surfaces. The color palette is composed of warm ochres and deep browns, emphasizing the artisanal quality of the products. The scene is lit with professional studio lighting that avoids harsh shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCo_q6_AMpF2qharyGnIkfhmPieDPR-TMN6UTDtb7bk9dl5QBZ2iOQUSMmNKcb5YK0Oxp3o2vV9V1absPgCkGOXCKvfrkOO8N65bVtI_JpW-7SqoJyvpMlPFJo54n7_Q4_IoGj6St2Z3zaac8pewV7SskP4SPVpvZyPzBAhwWVggcZOjVLS-M-7KG9BuEAYwbD8jaOUsaVnphoi8UF4EGA6-7L8FA9S9Vu6bkqLeoyueKVkMdR1Qrmf" />
                     </div>
-                    <div>
-                        <h4 class="font-headline-md text-body-lg font-bold text-primary">Barniz Poliuretano</h4>
+                    <div class="min-w-0">
+                        <h4 class="font-headline-md text-base sm:text-body-lg font-bold text-primary">Barniz Poliuretano</h4>
                         <p class="text-body-sm text-on-surface-variant">Mate - Secado Rápido (5L)</p>
                     </div>
                 </div>
-                <div class="col-span-2 md:block hidden">
+                <div class="md:col-span-2 md:block hidden">
                     <span class="px-3 py-1 bg-secondary-container text-on-secondary-container rounded-full text-xs font-semibold">Acabados</span>
                 </div>
-                <div class="col-span-2">
+                <div class="md:col-span-2">
                     <div class="font-bold text-error">0 uds.</div>
                     <div class="text-[10px] text-on-surface-variant uppercase tracking-tighter">Pedido en Tránsito</div>
                 </div>
-                <div class="col-span-2">
+                <div class="md:col-span-2">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-bold">
                         <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
                         Agotado
                     </span>
                 </div>
-                <div class="col-span-1 text-right">
+                <div class="md:col-span-1 text-right self-end md:self-center">
                     <button class="p-2 hover:bg-surface-variant rounded-full text-primary transition-colors">
                         <span class="material-symbols-outlined">more_vert</span>
                     </button>
@@ -356,7 +369,7 @@
         <span class="material-symbols-outlined text-2xl group-hover:rotate-90 transition-transform duration-300">add</span>
     </button>
     <!-- Bottom Navigation Bar -->
-    <nav class="md:hidden fixed bottom-0 w-full z-50 bg-surface dark:bg-surface-dim rounded-t-xl shadow-[0_-4px_6px_-1px_rgba(68,42,34,0.05)] flex justify-around items-center h-16 px-margin pb-safe">
+    <nav class="md:hidden fixed bottom-0 w-full z-50 bg-surface dark:bg-surface-dim rounded-t-xl shadow-[0_-4px_6px_-1px_rgba(68,42,34,0.05)] flex justify-around items-center h-16 px-2 sm:px-margin pb-safe">
         <div class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all active:translate-y-0.5 duration-200 cursor-pointer">
             <span class="material-symbols-outlined">dashboard</span>
             <span class="font-label-md text-[10px]">Dashboard</span>

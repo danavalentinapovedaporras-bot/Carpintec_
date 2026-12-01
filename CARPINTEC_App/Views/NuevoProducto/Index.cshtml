@@ -140,7 +140,17 @@
             }
     </style>
 </head>
-<body class="min-h-screen">
+@* ============================================================================
+   Archivo modificado: Views/NuevoProducto/Index.cshtml
+   Cambio responsive realizado:
+     - Agregado overflow-x-hidden al body, wrap en cabecera de configuración,
+       botones apilables en móvil (flex-col-reverse sm:flex-row) y toast adaptable.
+   Por qué fue necesario:
+     - Los botones Cancelar / Guardar y el toast fijo desbordaban en móviles.
+   Confirmación:
+     - Conserva intactos inputs, previsualización de imagen y script de formulario.
+   ============================================================================ *@
+<body class="min-h-screen overflow-x-hidden">
     <!-- TopAppBar -->
     <header class="fixed top-0 left-0 right-0 h-16 bg-surface border-b border-outline-variant flex items-center px-4 md:px-margin z-50">
         <div class="flex items-center w-full max-w-7xl mx-auto">
@@ -239,7 +249,7 @@
                             </div>
                         </div>
                         <div class="flex flex-col gap-xs mt-2">
-                            <div class="flex items-center justify-between mb-1">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
                                 <label class="font-label-md text-on-surface-variant" for="p-price">Precio base estimado (opcional)</label>
                                 <span class="text-[12px] bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full font-label-md">Sugerido para Taller</span>
                             </div>
@@ -254,11 +264,11 @@
                     </div>
                 </div>
                 <!-- Action Buttons -->
-                <div class="flex items-center justify-end gap-md mt-md">
-                    <button class="px-xl py-3 rounded-lg font-headline-md text-[16px] text-on-surface-variant hover:bg-surface-variant/50 transition-all active:scale-95" type="button">
+                <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 sm:gap-md mt-md">
+                    <button class="w-full sm:w-auto px-6 sm:px-xl py-3 rounded-lg font-headline-md text-[16px] text-on-surface-variant hover:bg-surface-variant/50 transition-all active:scale-95" type="button">
                         Cancelar
                     </button>
-                    <button class="bg-[#442a22] text-white px-xl py-3 rounded-lg font-headline-md text-[16px] shadow-lg hover:shadow-xl hover:brightness-110 transition-all active:scale-95 flex items-center gap-sm" type="submit">
+                    <button class="w-full sm:w-auto justify-center bg-[#442a22] text-white px-6 sm:px-xl py-3 rounded-lg font-headline-md text-[16px] shadow-lg hover:shadow-xl hover:brightness-110 transition-all active:scale-95 flex items-center gap-sm" type="submit">
                         <span class="material-symbols-outlined text-[20px]">save</span>
                         Guardar Producto
                     </button>
@@ -267,7 +277,7 @@
         </form>
     </main>
     <!-- Contextual Toast Notification (Hidden by default) -->
-    <div class="fixed bottom-margin right-margin bg-on-surface text-surface py-md px-lg rounded-xl shadow-2xl flex items-center gap-md transform translate-y-32 opacity-0 transition-all duration-500 z-[100]" id="toast">
+    <div class="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-margin sm:right-margin bg-on-surface text-surface py-3 sm:py-md px-4 sm:px-lg rounded-xl shadow-2xl flex items-center gap-md transform translate-y-32 opacity-0 transition-all duration-500 z-[100]" id="toast">
         <span class="material-symbols-outlined text-primary-fixed-dim">check_circle</span>
         <span class="font-label-md">¡Producto registrado exitosamente en el inventario!</span>
     </div>

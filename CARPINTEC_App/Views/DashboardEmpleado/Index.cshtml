@@ -149,7 +149,18 @@
         .dashboard-card:hover .card-quarter-circle { transform: scale(1.12); }
     </style>
 </head>
-<body class="bg-carp-bg text-carp-dark font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-carp-warm-tan selection:text-carp-dark">
+@* ============================================================================
+   Archivo modificado: Views/DashboardEmpleado/Index.cshtml
+   Cambio responsive realizado:
+     - Agregado overflow-x-hidden al body, grilla de métricas en
+       grid-cols-1 sm:grid-cols-2 md:grid-cols-4, flex-wrap en pie de tarjetas
+       y posición compacta del widget soporte en móviles.
+   Por qué fue necesario:
+     - Evitar compresión de tarjetas en pantallas de 320px-375px.
+   Confirmación:
+     - Conserva intacta la lógica de cargos, módulos y helpers Razor.
+   ============================================================================ *@
+<body class="bg-carp-bg text-carp-dark font-sans antialiased min-h-screen flex flex-col justify-between overflow-x-hidden selection:bg-carp-warm-tan selection:text-carp-dark">
 
     <!-- BEGIN: MainHeader -->
     <header class="bg-white border-b border-carp-border sticky top-0 z-50 px-4 sm:px-8 py-3 transition-shadow shadow-xs">
@@ -260,7 +271,7 @@
         </section>
 
         <!-- Métricas operativas según el área del cargo -->
-        <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
             @if (cargoNorm == "Asesor comercial")
             {
                 <div class="bg-carp-card-bg border border-carp-border rounded-2xl p-4 shadow-xs hover:shadow-sm transition-all">
@@ -398,7 +409,7 @@
                             }
                         </ul>
                     </div>
-                    <div class="relative z-10 pt-4 mt-3 border-t border-carp-warm-tan/60 flex items-center justify-between">
+                    <div class="relative z-10 pt-4 mt-3 border-t border-carp-warm-tan/60 flex flex-wrap items-center justify-between gap-2">
                         <a class="inline-flex items-center gap-1.5 text-xs font-bold text-carp-brown hover:text-carp-accent transition-colors group" href="@mod.Url">
                             <span>Ingresar a @mod.Nombre</span>
                             <span class="text-sm transition-transform group-hover:translate-x-1">→</span>

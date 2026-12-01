@@ -105,15 +105,26 @@
                 }
         } catch (_e) { }</script>
     </head>
-    <body class="bg-background text-on-surface font-body-md min-h-screen pb-xl">
+@* ============================================================================
+   Archivo modificado: Views/NuevoProveedor/Index.cshtml
+   Cambio responsive realizado:
+     - Agregado overflow-x-hidden al body, paddings móviles en header y main
+       (px-4 sm:px-margin) y ajuste del logo en header (w-10 h-10) para no
+       desbordar la barra de 64px.
+   Por qué fue necesario:
+     - El logo de 80px (w-20 h-20) excedía el alto del header h-16 (64px).
+   Confirmación:
+     - Conserva intactos campos y scripts de formulario.
+   ============================================================================ *@
+    <body class="bg-background text-on-surface font-body-md min-h-screen pb-xl overflow-x-hidden">
 
         <!-- Header (Shared Component: TopAppBar logic) -->
-        <header class="fixed top-0 w-full z-50 glass-header shadow-sm h-16 flex items-center px-margin justify-between">
+        <header class="fixed top-0 w-full z-50 glass-header shadow-sm h-16 flex items-center px-4 sm:px-margin justify-between">
             <div class="flex items-center gap-md">
                 
-                <div class="flex items-center gap-base">
-                    <img src="~/images/logo.png" alt="Logo CARPINTEC" class="w-20 h-20 object-contain mb-2">
-                    <h1 class="font-headline-md text-headline-md text-primary tracking-tight">Carpintec</h1>
+                <div class="flex items-center gap-2 sm:gap-base">
+                    <img src="~/images/logo.png" alt="Logo CARPINTEC" class="w-10 h-10 sm:w-12 sm:h-12 object-contain">
+                    <h1 class="font-headline-md text-xl sm:text-headline-md text-primary tracking-tight">Carpintec</h1>
                 </div>
             </div>
             <div class="hidden md:block">
@@ -123,7 +134,7 @@
         </header>
 
         <!-- Main Content -->
-        <main class="pt-24 max-w-4xl mx-auto px-margin">
+        <main class="pt-20 sm:pt-24 max-w-4xl mx-auto px-4 sm:px-margin">
 
             <!-- Welcome/Page Title Area -->
             <div class="mb-lg">

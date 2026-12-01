@@ -40,6 +40,30 @@
                 margin-top: 30px;
                 text-align: center;
             }
+
+            /* ============================================================================
+             * Archivo modificado: Views/Cotizaciones/Edit.cshtml
+             * Cambio responsive realizado: Media query móvil (<= 576px) para reducir
+             * padding de body y .contenedor y apilar botones en pantallas pequeñas.
+             * Por qué fue necesario: Mejorar usabilidad táctil en celulares.
+             * Confirmación: Conserva intacto el formulario Edit y campos asp-for.
+             * ============================================================================ */
+            @@media (max-width: 576px) {
+                body {
+                    padding: 14px;
+                }
+                .contenedor {
+                    padding: 20px 14px;
+                }
+                .acciones {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                }
+                .acciones .btn {
+                    width: 100%;
+                }
+            }
     </style>
 </head>
 

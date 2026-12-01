@@ -199,12 +199,24 @@
             }
     </script>
 </head>
-<body class="bg-background text-on-background font-body-md text-body-md min-h-screen">
+@* ============================================================================
+   Archivo modificado: Views/Pedidos/Index.cshtml
+   Cambio responsive realizado:
+     - Agregado overflow-x-hidden al body y padding adaptable en contenedor
+       principal (p-3 sm:p-6 lg:p-margin-desktop).
+     - Botón Nuevo Pedido adaptable (w-full md:w-auto justify-center).
+     - Tarjetas KPI con tipografía escalable en móvil.
+   Por qué fue necesario:
+     - p-margin-desktop fijo dejaba muy poco ancho útil en celulares.
+   Confirmación:
+     - Conserva intactos filtros, tabla, DataTable y modal #modalNuevoPedido.
+   ============================================================================ *@
+<body class="bg-background text-on-background font-body-md text-body-md min-h-screen overflow-x-hidden">
 
     <!-- Main Content Area -->
-    <main class="pt-4 min-h-screen bg-background relative z-0">
+    <main class="pt-2 sm:pt-4 min-h-screen bg-background relative z-0">
         <!-- Content Canvas -->
-        <div class="p-margin-desktop space-y-gutter relative z-10">
+        <div class="p-3 sm:p-6 lg:p-margin-desktop space-y-gutter relative z-10">
 
             <!-- Page Header -->
             <button onclick="history.back()" class="flex items-center gap-2 text-black hover:bg-black/5 px-2 py-1 rounded-lg transition-colors mb-4 group cursor-pointer">
@@ -222,7 +234,7 @@
                     <!-- INICIO: Botón Nuevo Pedido en color beige (#D2B48C) -->
                     <button type="button"
                             onclick="abrirNuevoPedido()"
-                            class="bg-[#D2B48C] hover:brightness-95 text-black px-6 py-3 rounded-xl font-title-md text-title-md flex items-center gap-2 shadow-soft-wood hover:scale-[1.02] active:scale-[0.98] transition-all font-bold cursor-pointer relative z-30"
+                            class="w-full md:w-auto justify-center bg-[#D2B48C] hover:brightness-95 text-black px-6 py-3 rounded-xl font-title-md text-title-md flex items-center gap-2 shadow-soft-wood hover:scale-[1.02] active:scale-[0.98] transition-all font-bold cursor-pointer relative z-30"
                             style="background-color: #D2B48C; color: #000000;">
                         <span class="material-symbols-outlined text-black">add</span>
                         Nuevo Pedido

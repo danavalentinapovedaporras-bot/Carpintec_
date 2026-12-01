@@ -175,17 +175,28 @@
     </style>
     <!-- FIN: Estilos de tipografía Work Sans en negrita y corrección de colores -->
 </head>
-<body class="bg-background text-on-surface h-full font-body-md antialiased">
+@* ============================================================================
+   Archivo modificado: Views/ManoObra/Index.cshtml
+   Cambio responsive realizado:
+     - Agregado overflow-x-hidden al body, paddings adaptables en header y main
+       (px-3 sm:px-margin), título adaptable (text-2xl sm:text-headline-xl),
+       y grilla de tarjetas resumen en modal de detalles en grid-cols-1 sm:grid-cols-3.
+   Por qué fue necesario:
+     - px-margin fijo (32px+) reducía demasiado el ancho útil en pantallas de celular.
+   Confirmación:
+     - Conserva intactos filtros, modales, rutas y scripts JS de Mano de Obra.
+   ============================================================================ *@
+<body class="bg-background text-on-surface h-full font-body-md antialiased overflow-x-hidden">
     <!-- Main Layout -->
     <div class="flex flex-col h-full min-h-screen">
         <!-- TopAppBar -->
-        <header class="w-full top-0 sticky shadow-sm bg-surface dark:bg-surface-container-low flex justify-between items-center px-margin h-20 w-full z-40">
-            <div class="flex items-center gap-4">
+        <header class="w-full top-0 sticky shadow-sm bg-surface dark:bg-surface-container-low flex justify-between items-center px-3 sm:px-margin h-16 sm:h-20 w-full z-40">
+            <div class="flex items-center gap-3 sm:gap-4">
                 @* CAMBIO: Enlace de retroceso al Dashboard *@
                 <a href="/Dashboard/Index" class="text-black hover:bg-secondary-container/50 transition-colors p-2 rounded-full" title="Volver al Dashboard" style="color: #000000;">
                     <span class="material-symbols-outlined text-black" data-icon="arrow_back">arrow_back</span>
                 </a>
-                <div class="font-headline-lg text-headline-lg font-bold text-black" style="color: #000000;">Carpintec</div>
+                <div class="text-xl sm:font-headline-lg sm:text-headline-lg font-bold text-black" style="color: #000000;">Carpintec</div>
             </div>
             <div class="flex items-center gap-4">
                 <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-outline-variant cursor-pointer scale-95 active:opacity-80 transition-all">
@@ -195,7 +206,7 @@
         </header>
 
         <!-- Main Content Area -->
-        <main class="flex-1 w-full max-w-[1440px] mx-auto px-margin py-lg md:px-margin md:py-lg grid grid-cols-4 md:grid-cols-12 gap-gutter">
+        <main class="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-margin py-4 sm:py-lg md:px-margin md:py-lg grid grid-cols-4 md:grid-cols-12 gap-4 sm:gap-gutter">
             
             @* ==========================================================================
                CAMBIO REALIZADO: Notificaciones emergentes dinámicas (TempData["Exito"] / TempData["Error"])
@@ -228,7 +239,7 @@
 
             <!-- Header Section -->
             <div class="col-span-4 md:col-span-12 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-md">
-                <h1 class="font-headline-xl text-headline-xl text-black font-bold" style="color: #000000;">Mano de Obra</h1>
+                <h1 class="text-2xl sm:font-headline-xl sm:text-headline-xl text-black font-bold" style="color: #000000;">Mano de Obra</h1>
                 
                 @* ==========================================================================
                    CAMBIO REALIZADO: Formulario de búsqueda y filtros conectado al controlador.
@@ -712,7 +723,7 @@
                 </div>
 
                 <!-- Resumen de Costos y Horas -->
-                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 grid grid-cols-3 gap-3 text-center">
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
                     <div>
                         <span class="text-xs text-gray-500 font-bold block">Horas Totales</span>
                         <span class="text-lg font-bold text-black mt-1 block" id="detHoras">-</span>

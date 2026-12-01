@@ -192,6 +192,34 @@
             color: #8b4513;
             text-decoration: underline;
         }
+
+        /* ============================================================================
+         * Archivo modificado: Views/Recuperar/NuevaContraseña.cshtml
+         * Cambio responsive realizado: Media query para móviles (background-attachment,
+         * padding de .card, inputs 16px anti-zoom).
+         * Por qué fue necesario: Legibilidad y comodidad táctil en Android/iPhone.
+         * Confirmación: No altera la lógica de GuardarNuevaContraseña.
+         * ============================================================================ */
+        @@media (max-width: 576px) {
+            body {
+                background-attachment: scroll;
+                padding: 14px;
+            }
+            .card {
+                padding: 24px 18px;
+                border-radius: 14px;
+            }
+            h2 {
+                font-size: 22px;
+            }
+            .password-wrapper input {
+                font-size: 16px;
+            }
+            .btn-cambiar {
+                font-size: 15px;
+                padding: 12px;
+            }
+        }
     </style>
 
 </head>

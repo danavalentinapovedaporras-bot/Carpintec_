@@ -8,23 +8,48 @@
 <html lang="es">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Factura @(Model.NumeroFactura ?? $"FAC-{Model.IdVenta}") - CARPINTEC</title>
     <style>
+        /* ============================================================================
+         * Archivo modificado: Views/Ventas/VerFactura.cshtml
+         * Cambio responsive realizado:
+         *   - Agregado meta viewport para dispositivos móviles.
+         *   - .factura con max-width: 96%, .tabla-scroll horizontal, y media
+         *     query de pantalla <= 768px para apilar encabezado, bloques y botones.
+         * Por qué fue necesario:
+         *   - width: 950px fijo y ausencia de viewport rompían la vista en celular.
+         * Confirmación:
+         *   - Conserva intacto el diseño de impresión (@@media print) y datos del Model.
+         * ============================================================================ */
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             background: #ececec;
             font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
             color: #333;
+            overflow-x: hidden;
         }
 
         .factura {
             width: 950px;
+            max-width: calc(100% - 24px);
             margin: 30px auto;
             background: white;
             padding: 50px;
             box-shadow: 0 0 25px rgba(0,0,0,.15);
             border-radius: 8px;
+        }
+
+        .tabla-scroll {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 30px;
+        }
+
+        .tabla-scroll table {
+            margin-bottom: 0;
         }
 
         /* ── Encabezado ── */
@@ -270,6 +295,39 @@
             .botones { display: none !important; }
             .pie { border-top-color: #ccc; }
         }
+
+        @@media screen and (max-width: 768px) {
+            .factura {
+                margin: 12px auto;
+                padding: 20px 16px;
+            }
+            .encabezado {
+                flex-direction: column;
+                gap: 16px;
+            }
+            .factura-info {
+                text-align: left;
+            }
+            .empresa-nombre {
+                font-size: 24px;
+            }
+            .factura-titulo {
+                font-size: 22px;
+            }
+            .bloques {
+                flex-direction: column;
+            }
+            .resumen {
+                width: 100%;
+            }
+            .botones {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
     </style>
 </head>
 <body>
@@ -332,6 +390,7 @@
         </div>
 
         <!-- ═══ TABLA DE PRODUCTOS ═══ -->
+        <div class="tabla-scroll">
         <table>
             <thead>
                 <tr>
@@ -369,6 +428,7 @@
                 }
             </tbody>
         </table>
+        </div>
 
         <!-- ═══ RESUMEN DE TOTALES ═══ -->
         <div class="resumen">

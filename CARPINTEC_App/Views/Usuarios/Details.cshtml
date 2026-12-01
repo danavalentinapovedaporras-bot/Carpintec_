@@ -26,11 +26,34 @@
 
             .hoja {
                 width: 900px;
+                max-width: 95%;
                 margin: 40px auto;
                 background: white;
                 padding: 40px;
                 border-radius: 15px;
                 box-shadow: 0 0 20px rgba(0,0,0,.20);
+            }
+
+            /* ============================================================================
+             * Archivo modificado: Views/Usuarios/Details.cshtml
+             * Cambio responsive realizado: Se agregó max-width: 95% a .hoja y media
+             * query móvil para ajustar márgenes, padding y botones al 100% en celular.
+             * Por qué fue necesario: width: 900px fijo desbordaba tablets y celulares.
+             * Confirmación: Conserva intactos los campos readonly y rutas asp-action.
+             * ============================================================================ */
+            @@media (max-width: 576px) {
+                .hoja {
+                    margin: 16px auto;
+                    padding: 20px 16px;
+                }
+                .botones {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                }
+                .botones .btn {
+                    width: 100%;
+                }
             }
 
             h2 {
