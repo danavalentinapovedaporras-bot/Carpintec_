@@ -1,18 +1,24 @@
 using CARPINTEC_App.Data;
+using CARPINTEC_App.Helpers;
 using CARPINTEC_App.Models;
+using CARPINTEC_App.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 namespace CARPINTEC_App.Controllers
 {
+    [Authorize]
     public class MiCotizacionController : Controller
     {
         private readonly CarpintecContext _context;
+        private readonly SecurityGuardService _securityGuard;
 
-        public MiCotizacionController(CarpintecContext context)
+        public MiCotizacionController(CarpintecContext context, SecurityGuardService securityGuard)
         {
             _context = context;
+            _securityGuard = securityGuard;
         }
 
         // ==========================================
@@ -194,10 +200,43 @@ namespace CARPINTEC_App.Controllers
              string? docPse = null,
              string? correoPse = null,
              string? telefonoNequi = null,
-             string? telefonoDaviplata = null)
+             string? telefonoDaviplata = null,
+             string? operationToken = null)
         {
+            string? opLockKey = !string.IsNullOrWhiteSpace(operationToken) ? "mc-op-" + operationToken.Trim() : null;
+            string? clientLockKey = null;
+
             try
             {
+                if (!string.IsNullOrWhiteSpace(operationToken))
+                {
+                    if (_securityGuard.TryGetCompletedOperation(operationToken, out var cachedPayload) && cachedPayload != null)
+                    {
+                        return Json(cachedPayload);
+                    }
+                    if (opLockKey != null && !_securityGuard.TryAcquireLock(opLockKey, 30))
+                    {
+                        return Json(new { success = false, message = "Ya estamos procesando esta operación. Por favor espera un momento." });
+                    }
+                }
+
+                if (!string.IsNullOrWhiteSpace(nombreCliente) && !ValidacionHelper.EsNombreOApellidoValido(nombreCliente))
+                {
+                    return Json(new { success = false, message = "El nombre del cliente solo debe contener letras (sin números)." });
+                }
+                if (!string.IsNullOrWhiteSpace(titularTarjeta) && !ValidacionHelper.EsNombreOApellidoValido(titularTarjeta))
+                {
+                    return Json(new { success = false, message = "El titular de la tarjeta solo debe contener letras (sin números)." });
+                }
+                if (!string.IsNullOrWhiteSpace(correo) && !ValidacionHelper.EsCorreoValido(correo))
+                {
+                    return Json(new { success = false, message = "El correo electrónico ingresado no es válido." });
+                }
+                if (!string.IsNullOrWhiteSpace(telefono) && !ValidacionHelper.EsTelefonoValido(telefono))
+                {
+                    return Json(new { success = false, message = "El número de teléfono debe tener entre 7 y 15 dígitos válidos." });
+                }
+
                 string productoFinal = !string.IsNullOrWhiteSpace(producto) ? producto.Trim() : "Mueble de Madera Personalizado";
                 string maderaFinal = !string.IsNullOrWhiteSpace(madera) ? madera.Trim() : "Pino Macizo";
 
@@ -210,6 +249,11 @@ namespace CARPINTEC_App.Controllers
                 decimal altoNum = ParseDecimalFlexible(alto, 80m);
                 decimal anchoNum = ParseDecimalFlexible(ancho, 120m);
                 decimal profNum = ParseDecimalFlexible(profundidad, 60m);
+                if (altoNum <= 0 || anchoNum <= 0 || profNum <= 0)
+                {
+                    return Json(new { success = false, message = "Las medidas deben ser valores mayores a cero." });
+                }
+
                 decimal totalNum = ParseDecimalFlexible(total, 320000m);
                 if (totalNum <= 0) totalNum = 320000m;
 
@@ -225,6 +269,11 @@ namespace CARPINTEC_App.Controllers
                 if (idUsuario.HasValue)
                 {
                     usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.IdUsuario == idUsuario.Value);
+                }
+
+                if (usuario == null)
+                {
+                    return Unauthorized(new { success = false, message = "Debes iniciar sesión para realizar esta operación." });
                 }
 
                 string correoFinal = (!string.IsNullOrWhiteSpace(correo) ? correo : (usuario?.Correo ?? "")).Trim();
@@ -289,6 +338,29 @@ namespace CARPINTEC_App.Controllers
                 }
 
                 int idClienteFinal = cliente.IdCliente;
+
+                // Bloqueo por cliente y prevención de pedidos duplicados recientes
+                clientLockKey = "dup-order-cli-" + idClienteFinal;
+                if (!_securityGuard.TryAcquireLock(clientLockKey, 15))
+                {
+                    return Json(new { success = false, message = "Se está procesando otra operación en este momento. Espera un segundo." });
+                }
+
+                string medidasCmp = $"Alto: {altoNum}cm, Ancho: {anchoNum}cm, Prof: {profNum}cm";
+                DateTime ventanaAntiDuplicado = DateTime.Now.AddSeconds(-30);
+                bool cotDuplicada = await _context.Pedidos.AnyAsync(p =>
+                    p.IdCliente == idClienteFinal &&
+                    p.Producto == productoFinal &&
+                    p.ValorTotal == totalNum &&
+                    p.FechaRegistro >= ventanaAntiDuplicado &&
+                    p.IdCotizacionNavigation != null &&
+                    p.IdCotizacionNavigation.TipoMadera == maderaFinal &&
+                    p.IdCotizacionNavigation.Medidas == medidasCmp);
+
+                if (cotDuplicada)
+                {
+                    return Json(new { success = false, message = "Ya se registró esta misma cotización y pedido hace unos segundos. Verifica en Mis Pedidos." });
+                }
 
                 // 2. Asignar un empleado válido
                 var empleadoDb = await _context.Empleados.FirstOrDefaultAsync();
@@ -387,6 +459,8 @@ namespace CARPINTEC_App.Controllers
                     folioGen = $"COT-{DateTime.Now:yyMMdd}-{Random.Shared.Next(1000, 9999)}";
                 } while (await _context.Cotizaciones.AnyAsync(c => c.Folio == folioGen));
 
+                await using var tx = await _context.Database.BeginTransactionAsync();
+
                 var nuevaCotizacion = new Cotizacion
                 {
                     Folio = folioGen,
@@ -435,34 +509,33 @@ namespace CARPINTEC_App.Controllers
                 await _context.SaveChangesAsync();
 
                 // Registrar Venta
-                try
+                string numFactura;
+                do
                 {
-                    string numFactura;
-                    do
-                    {
-                        numFactura = $"FAC-{DateTime.Now:yyMMdd}-{Random.Shared.Next(1000, 9999)}";
-                    } while (await _context.Ventas.AnyAsync(v => v.NumeroFactura == numFactura));
+                    numFactura = $"FAC-{DateTime.Now:yyMMdd}-{Random.Shared.Next(1000, 9999)}";
+                } while (await _context.Ventas.AnyAsync(v => v.NumeroFactura == numFactura));
 
-                    var nuevaVenta = new Venta
-                    {
-                        IdPedido = nuevoPedido.IdPedido,
-                        IdCliente = idClienteFinal,
-                        FechaVenta = DateTime.Now,
-                        NumeroFactura = numFactura,
-                        Subtotal = Math.Round(nuevaCotizacion.Total / 1.19m, 2),
-                        IVA = Math.Round(nuevaCotizacion.Total - (nuevaCotizacion.Total / 1.19m), 2),
-                        Total = nuevaCotizacion.Total,
-                        MetodoPago = metodoPagoFinal,
-                        Estado = esContado ? "Pagada" : "Pendiente",
-                        Observaciones = $"Venta registrada mediante simulador de pago con despacho a {ciudadFinal}. {detalleDespacho}"
-                    };
-                    _context.Ventas.Add(nuevaVenta);
-                    await _context.SaveChangesAsync();
-                }
-                catch { }
+                var nuevaVenta = new Venta
+                {
+                    IdPedido = nuevoPedido.IdPedido,
+                    IdCliente = idClienteFinal,
+                    FechaVenta = DateTime.Now,
+                    NumeroFactura = numFactura,
+                    Subtotal = Math.Round(nuevaCotizacion.Total / 1.19m, 2),
+                    IVA = Math.Round(nuevaCotizacion.Total - (nuevaCotizacion.Total / 1.19m), 2),
+                    Total = nuevaCotizacion.Total,
+                    MetodoPago = metodoPagoFinal,
+                    Estado = esContado ? "Pagada" : "Pendiente",
+                    Observaciones = $"Venta registrada mediante simulador de pago con despacho a {ciudadFinal}. {detalleDespacho}"
+                };
+                _context.Ventas.Add(nuevaVenta);
+                await _context.SaveChangesAsync();
 
-                return Json(new { 
-                    success = true, 
+                await tx.CommitAsync();
+
+                var payload = new
+                {
+                    success = true,
                     idCotizacion = nuevaCotizacion.IdCotizacion,
                     idPedido = nuevoPedido.IdPedido,
                     codigoPedido = nuevoPedido.CodigoPedido,
@@ -472,12 +545,21 @@ namespace CARPINTEC_App.Controllers
                         ? "¡Pago procesado exitosamente! Tu cotización y pedido ya están registrados y en preparación de fabricación."
                         : "¡Solicitud registrada con éxito! Tu plan de cuotas está pendiente de validación.",
                     redirectUrl = "/Mi_Pedido"
-                });
+                };
+
+                _securityGuard.SaveCompletedOperation(operationToken, payload);
+
+                return Json(payload);
             }
             catch (Exception ex)
             {
                 string mensajeError = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
                 return Json(new { success = false, message = "Error al procesar el pago y guardar la cotización: " + mensajeError });
+            }
+            finally
+            {
+                if (clientLockKey != null) _securityGuard.ReleaseLock(clientLockKey);
+                if (opLockKey != null) _securityGuard.ReleaseLock(opLockKey);
             }
         }
 

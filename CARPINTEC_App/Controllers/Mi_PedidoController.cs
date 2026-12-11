@@ -1,5 +1,6 @@
 using CARPINTEC_App.Data;
 using CARPINTEC_App.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
@@ -7,6 +8,7 @@ using System.Security.Claims;
 
 namespace CARPINTEC_App.Controllers
 {
+    [Authorize]
     public class Mi_PedidoController : Controller
     {
         private readonly CarpintecContext _context;
@@ -48,6 +50,11 @@ namespace CARPINTEC_App.Controllers
                     {
                         usuario = await _context.Usuarios.FirstOrDefaultAsync(u => u.Correo != null && u.Correo.ToLower() == claimEmail.ToLower());
                     }
+                }
+
+                if (usuario == null)
+                {
+                    return RedirectToAction("Index", "Login");
                 }
 
                 string correoUsuario = (usuario?.Correo ?? correoSession ?? "").Trim();
@@ -153,12 +160,15 @@ namespace CARPINTEC_App.Controllers
                             cot.IdCliente = idClienteCot;
                         }
 
-                        bool yaExistePedido = await _context.Pedidos.AnyAsync(p => p.IdCotizacion == cot.IdCotizacion);
+                        string codigoPedidoGen = !string.IsNullOrEmpty(cot.Folio)
+                            ? cot.Folio.Replace("COT", "PED")
+                            : $"PED-{DateTime.Now.Year}-{cot.IdCotizacion}";
+
+                        bool yaExistePedido = await _context.Pedidos.AnyAsync(p =>
+                            p.IdCotizacion == cot.IdCotizacion ||
+                            p.CodigoPedido == codigoPedidoGen);
                         if (!yaExistePedido)
                         {
-                            string codigoPedidoGen = !string.IsNullOrEmpty(cot.Folio)
-                                ? cot.Folio.Replace("COT", "PED")
-                                : $"PED-{DateTime.Now.Year}-{new Random().Next(1000, 9999)}";
 
                             var nuevoPedidoCot = new Pedido
                             {
@@ -306,7 +316,7 @@ namespace CARPINTEC_App.Controllers
 
                 if (cliente == null)
                 {
-                    cliente = await _context.Clientes.FirstOrDefaultAsync();
+                    return Unauthorized(new { success = false, mensaje = "No se encontró una sesión de cliente válida." });
                 }
 
                 int idClienteFinal = cliente?.IdCliente ?? 1;

@@ -1,6 +1,7 @@
 using CARPINTEC_App.Data;
 using CARPINTEC_App.Models;
 using CARPINTEC_App.Filters;
+using CARPINTEC_App.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -13,39 +14,57 @@ namespace CARPINTEC_App.Controllers
     public class VentasController : Controller
     {
         private readonly CarpintecContext _context;
+        private readonly SecurityGuardService _securityGuard;
 
-        public VentasController(CarpintecContext context)
+        public VentasController(CarpintecContext context, SecurityGuardService securityGuard)
         {
             _context = context;
+            _securityGuard = securityGuard;
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(Venta venta)
+        public async Task<IActionResult> Create(Venta venta)
         {
+            ModelState.Remove("IdClienteNavigation");
+            ModelState.Remove("IdPedidoNavigation");
+
+            venta.NumeroFactura = venta.NumeroFactura?.Trim();
+            if (string.IsNullOrWhiteSpace(venta.NumeroFactura))
+            {
+                TempData["Error"] = "El número de factura es obligatorio.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (venta.Total <= 0)
+            {
+                TempData["Error"] = "El total de la factura debe ser mayor a cero.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            bool facturaDuplicada = await _context.Ventas.AnyAsync(v =>
+                v.NumeroFactura != null && v.NumeroFactura.ToLower() == venta.NumeroFactura.ToLower());
+            if (facturaDuplicada)
+            {
+                TempData["Error"] = $"Ya existe una factura registrada con el número '{venta.NumeroFactura}'.";
+                return RedirectToAction(nameof(Index));
+            }
+
             if (ModelState.IsValid)
             {
-                // Si el estado viene vacío, le ponemos Pendiente por defecto
                 if (string.IsNullOrEmpty(venta.Estado))
                 {
                     venta.Estado = "Pendiente";
                 }
 
                 _context.Ventas.Add(venta);
-                _context.SaveChanges();
+                await _context.SaveChangesAsync();
+                TempData["Exito"] = $"Factura {venta.NumeroFactura} creada correctamente.";
                 return RedirectToAction(nameof(Index));
             }
 
-            // Si hay un error, recargamos la vista Index con los datos necesarios
-            var ventasList = _context.Ventas
-                .Include(v => v.IdClienteNavigation)
-                .Include(v => v.IdPedidoNavigation)
-                .ToList();
-
-            ViewData["IdCliente"] = new SelectList(_context.Clientes, "IdCliente", "Nombre", venta.IdCliente);
-            ViewData["IdPedido"] = new SelectList(_context.Pedidos, "IdPedido", "IdPedido", venta.IdPedido);
-
-            return View("Index", ventasList);
+            TempData["Error"] = "Por favor verifica los datos de la factura.";
+            return RedirectToAction(nameof(Index));
         }
         public async Task<IActionResult> Index(string? search, string? estado, int pagina = 1)
         {
@@ -123,7 +142,6 @@ namespace CARPINTEC_App.Controllers
             return View(ventasPaginadas);
         }
 
-        [AllowAnonymous]
         public IActionResult VerFactura(int id)
         {
             var venta = _context.Ventas
@@ -142,16 +160,28 @@ namespace CARPINTEC_App.Controllers
         }
 
         [HttpGet]
-        [AllowAnonymous]
         public async Task<IActionResult> CheckoutSimulado(int id)
         {
             // Buscamos la venta usando IdVenta (como está en tu base de datos)
             var venta = await _context.Ventas
+                .Include(v => v.IdClienteNavigation)
                 .FirstOrDefaultAsync(v => v.IdVenta == id);
 
             if (venta == null)
             {
                 return NotFound();
+            }
+
+            if (string.Equals(venta.Estado, "Pagada", StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Error"] = $"La factura {venta.NumeroFactura ?? "#" + venta.IdVenta} ya fue pagada. No se permite un segundo cobro.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (string.Equals(venta.Estado, "Anulada", StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Error"] = $"La factura {venta.NumeroFactura ?? "#" + venta.IdVenta} está anulada y no admite pagos.";
+                return RedirectToAction(nameof(Index));
             }
 
             // Preparamos el modelo para enviarlo a la vista con datos del cliente y costo de envío base
@@ -169,75 +199,120 @@ namespace CARPINTEC_App.Controllers
                 Ciudad = venta.IdClienteNavigation?.Ciudad ?? "Bogotá D.C.",
                 Municipio = "Bogotá",
                 Direccion = venta.IdClienteNavigation?.Direccion ?? "",
-                HotelEmpresa = venta.IdClienteNavigation?.NombreEmpresa ?? ""
+                HotelEmpresa = venta.IdClienteNavigation?.NombreEmpresa ?? "",
+                OperationToken = Guid.NewGuid().ToString("N")
             };
 
             return View(model);
         }
 
         [HttpPost]
-        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ProcesarPagoSimulado(PasarelaPagoViewModel model)
         {
-            var venta = await _context.Ventas
-                .Include(v => v.IdClienteNavigation)
-                .Include(v => v.IdPedidoNavigation)
-                .FirstOrDefaultAsync(v => v.IdVenta == model.IdVenta);
+            if (model == null || model.IdVenta <= 0)
+                return NotFound();
 
-            if (venta == null) return NotFound();
-
-            // Actualizar total con costo de envío si aplica
-            if (model.Total > 0)
+            string lockKey = "pago-venta-" + model.IdVenta;
+            if (!string.IsNullOrWhiteSpace(model.OperationToken) && _securityGuard.TryGetCompletedOperation(model.OperationToken, out _))
             {
-                venta.Total = model.Total;
+                TempData["Error"] = "Este pago ya fue procesado anteriormente.";
+                return RedirectToAction(nameof(Index));
             }
 
-            // Actualizar datos del cliente si se proporcionaron
-            if (venta.IdClienteNavigation != null)
+            if (!_securityGuard.TryAcquireLock(lockKey, 30))
             {
-                if (!string.IsNullOrWhiteSpace(model.Direccion)) venta.IdClienteNavigation.Direccion = model.Direccion;
-                if (!string.IsNullOrWhiteSpace(model.Ciudad)) venta.IdClienteNavigation.Ciudad = model.Ciudad;
-                if (!string.IsNullOrWhiteSpace(model.HotelEmpresa)) venta.IdClienteNavigation.NombreEmpresa = model.HotelEmpresa;
+                TempData["Error"] = "El pago ya se está procesando. Por favor espera un momento.";
+                return RedirectToAction(nameof(Index));
             }
 
-            // Guardar detalle de despacho en observaciones del pedido
-            string detalleDespacho = $"[Despacho: {model.Direccion}, {model.Localidad}, {model.Municipio} - {model.Ciudad} (CP: {model.CodigoPostal}). Detalle: {model.Piso ?? "N/A"}. Lugar: {model.HotelEmpresa ?? "Particular"}. Costo Envío: ${model.CostoEnvio:N0}]";
-            if (venta.IdPedidoNavigation != null)
+            try
             {
-                venta.IdPedidoNavigation.Observaciones = $"{venta.IdPedidoNavigation.Observaciones} {detalleDespacho}".Trim();
-            }
+                await using var tx = await _context.Database.BeginTransactionAsync();
 
-            // Validamos qué seleccionó el cliente en la pasarela
-            if (model.MetodoPago == "Cuotas")
-            {
-                venta.Estado = "Pendiente"; // Queda pendiente para validación del supervisor
-                venta.MetodoPago = $"Crédito a {model.NumeroCuotas ?? 3} cuotas";
-                TempData["Mensaje"] = $"Plan a {model.NumeroCuotas ?? 3} cuotas solicitado. Quedó pendiente de validación por el supervisor.";
-            }
-            else
-            {
-                venta.Estado = "Pagada"; // Pago simulado exitoso
-                venta.MetodoPago = model.MetodoPago switch
+                var venta = await _context.Ventas
+                    .Include(v => v.IdClienteNavigation)
+                    .Include(v => v.IdPedidoNavigation)
+                    .FirstOrDefaultAsync(v => v.IdVenta == model.IdVenta);
+
+                if (venta == null) return NotFound();
+
+                // PROTECCIÓN CRÍTICA: Impedir doble cobro si ya está pagada o anulada
+                if (string.Equals(venta.Estado, "Pagada", StringComparison.OrdinalIgnoreCase))
                 {
-                    "PSE" => $"PSE - {model.BancoPse ?? "Bancolombia"}",
-                    "Nequi" => $"Nequi ({model.TelefonoNequi ?? "Celular"})",
-                    "Daviplata" => $"Daviplata ({model.TelefonoDaviplata ?? "Celular"})",
-                    _ => "Tarjeta (Simulado)"
-                };
-                TempData["Exito"] = $"¡El pago simulado por {venta.Total:C0} con {venta.MetodoPago} se ha procesado con éxito!";
-
-                if (venta.IdPedidoNavigation != null)
-                {
-                    venta.IdPedidoNavigation.Estado = "En Preparación";
+                    TempData["Error"] = $"La factura {venta.NumeroFactura ?? "#" + venta.IdVenta} ya fue pagada previamente. No se realizó ningún cobro repetido.";
+                    return RedirectToAction(nameof(Index));
                 }
+                if (string.Equals(venta.Estado, "Anulada", StringComparison.OrdinalIgnoreCase))
+                {
+                    TempData["Error"] = $"La factura {venta.NumeroFactura ?? "#" + venta.IdVenta} está anulada y no puede ser pagada.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                // Actualizar total con costo de envío si aplica
+                if (model.Total > 0)
+                {
+                    venta.Total = model.Total;
+                }
+
+                // Actualizar datos del cliente si se proporcionaron
+                if (venta.IdClienteNavigation != null)
+                {
+                    if (!string.IsNullOrWhiteSpace(model.Direccion)) venta.IdClienteNavigation.Direccion = model.Direccion.Trim();
+                    if (!string.IsNullOrWhiteSpace(model.Ciudad)) venta.IdClienteNavigation.Ciudad = model.Ciudad.Trim();
+                    if (!string.IsNullOrWhiteSpace(model.HotelEmpresa)) venta.IdClienteNavigation.NombreEmpresa = model.HotelEmpresa.Trim();
+                }
+
+                // Guardar detalle de despacho si aún no fue registrado
+                if (!string.IsNullOrWhiteSpace(model.Direccion) && venta.IdPedidoNavigation != null &&
+                    !(venta.IdPedidoNavigation.Observaciones ?? "").Contains("[Despacho:"))
+                {
+                    string detalleDespacho = $"[Despacho: {model.Direccion}, {model.Localidad}, {model.Municipio} - {model.Ciudad} (CP: {model.CodigoPostal}). Detalle: {model.Piso ?? "N/A"}. Lugar: {model.HotelEmpresa ?? "Particular"}. Costo Envío: ${model.CostoEnvio:N0}]";
+                    venta.IdPedidoNavigation.Observaciones = $"{venta.IdPedidoNavigation.Observaciones} {detalleDespacho}".Trim();
+                }
+
+                string metodoElegido = !string.IsNullOrWhiteSpace(model.TipoPagoSeleccionado)
+                    ? model.TipoPagoSeleccionado.Trim()
+                    : (model.MetodoPago ?? "Tarjeta").Trim();
+
+                // Validamos qué seleccionó el cliente en la pasarela
+                if (metodoElegido.Equals("Cuotas", StringComparison.OrdinalIgnoreCase))
+                {
+                    int cuotas = model.NumeroCuotas is 3 or 6 or 12 ? model.NumeroCuotas.Value : 3;
+                    venta.Estado = "Pendiente"; // Queda pendiente para validación del supervisor
+                    venta.MetodoPago = $"Crédito a {cuotas} cuotas";
+                    TempData["Mensaje"] = $"Plan a {cuotas} cuotas solicitado. Quedó pendiente de validación por el supervisor.";
+                }
+                else
+                {
+                    venta.Estado = "Pagada"; // Pago simulado exitoso
+                    venta.MetodoPago = metodoElegido switch
+                    {
+                        "PSE" => $"PSE - {model.BancoPse ?? "Bancolombia"}",
+                        "Nequi" => $"Nequi ({model.TelefonoNequi ?? "Celular"})",
+                        "Daviplata" => $"Daviplata ({model.TelefonoDaviplata ?? "Celular"})",
+                        _ => "Tarjeta (Simulado)"
+                    };
+                    TempData["Exito"] = $"¡El pago simulado por {venta.Total:C0} con {venta.MetodoPago} se ha procesado con éxito!";
+
+                    if (venta.IdPedidoNavigation != null)
+                    {
+                        venta.IdPedidoNavigation.Estado = "En Preparación";
+                    }
+                }
+
+                _context.Update(venta);
+                await _context.SaveChangesAsync();
+                await tx.CommitAsync();
+
+                _securityGuard.SaveCompletedOperation(model.OperationToken, new { processed = true });
+
+                return RedirectToAction("Index", "Ventas");
             }
-
-            _context.Update(venta);
-            await _context.SaveChangesAsync();
-
-            // Redirige al listado de ventas o al dashboard
-            return RedirectToAction("Index", "Ventas");
+            finally
+            {
+                _securityGuard.ReleaseLock(lockKey);
+            }
         }
 
         [HttpGet]

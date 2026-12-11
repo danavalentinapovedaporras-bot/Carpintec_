@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CARPINTEC_App.Controllers
 {
+    [Authorize]
     public class NuevoProveedorController : Controller
     {
         // GET: NuevoProveedorController

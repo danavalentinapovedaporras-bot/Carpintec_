@@ -1,18 +1,23 @@
 using CARPINTEC_App.Data;
 using CARPINTEC_App.Models;
+using CARPINTEC_App.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Globalization;
 
 namespace CARPINTEC_App.Controllers
 {
+    [Authorize]
     public class DashboardClienteController : Controller
     {
         private readonly CarpintecContext _context;
+        private readonly SecurityGuardService _securityGuard;
 
-        public DashboardClienteController(CarpintecContext context)
+        public DashboardClienteController(CarpintecContext context, SecurityGuardService securityGuard)
         {
             _context = context;
+            _securityGuard = securityGuard;
         }
 
         // GET: DashboardClienteController
@@ -38,6 +43,11 @@ namespace CARPINTEC_App.Controllers
                             (c.Nombre != null && usuario.Nombre != null && c.Nombre.ToLower() == usuario.Nombre.ToLower())
                         );
                     }
+                }
+
+                if (usuario == null)
+                {
+                    return RedirectToAction("Index", "Login");
                 }
 
                 // 2. Extraer nombre y apellido limpios
@@ -84,8 +94,8 @@ namespace CARPINTEC_App.Controllers
                 ViewBag.FechaActual = fechaFormateada;
                 ViewBag.CorreoUsuario = HttpContext.Session.GetString("CorreoUsuario") ?? usuario?.Correo ?? "";
 
-                // 7. Cargar métricas reales del cliente si está disponible
-                int idCliente = cliente?.IdCliente ?? 1;
+                // 7. Cargar métricas reales del cliente autenticado
+                int idCliente = cliente?.IdCliente ?? 0;
                 string? correo = cliente?.Correo ?? usuario?.Correo;
 
                 var cotizacionesCliente = await _context.Cotizaciones
@@ -365,17 +375,74 @@ namespace CARPINTEC_App.Controllers
 
         // POST: Procesar pago desde modal de notificaciones (Dashboard Cliente)
         // Si el cliente cancela, el pedido NO pasa a "En Proceso"
+        // Protegido contra doble clic / cobro repetido mediante bloqueo atómico e idempotencia
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ProcesarPagoDesdeNotificacion(int idVenta, string tipoPago, int? numeroCuotas)
+        public async Task<IActionResult> ProcesarPagoDesdeNotificacion(int idVenta, string tipoPago, int? numeroCuotas, string? operationToken = null)
         {
+            if (idVenta <= 0)
+                return Json(new { success = false, mensaje = "Identificador de venta inválido." });
+
+            string resourceLockKey = "pago-venta-" + idVenta;
+            string? opLockKey = !string.IsNullOrWhiteSpace(operationToken) ? "notif-op-" + operationToken.Trim() : null;
+
+            if (!string.IsNullOrWhiteSpace(operationToken) && _securityGuard.TryGetCompletedOperation(operationToken, out var cachedPayload) && cachedPayload != null)
+            {
+                return Json(cachedPayload);
+            }
+
+            if (opLockKey != null && !_securityGuard.TryAcquireLock(opLockKey, 30))
+            {
+                return Json(new { success = false, mensaje = "Este pago ya se está procesando. Espera un momento." });
+            }
+
+            if (!_securityGuard.TryAcquireLock(resourceLockKey, 30))
+            {
+                if (opLockKey != null) _securityGuard.ReleaseLock(opLockKey);
+                return Json(new { success = false, mensaje = "Esta factura está siendo procesada en este instante. No se realizará doble cobro." });
+            }
+
             try
             {
-                var venta = await _context.Ventas.FindAsync(idVenta);
+                int? idUsuario = HttpContext.Session.GetInt32("IdUsuario");
+                if (!idUsuario.HasValue)
+                    return Unauthorized(new { success = false, mensaje = "Sesión expirada. Inicia sesión nuevamente." });
+
+                var venta = await _context.Ventas
+                    .Include(v => v.IdPedidoNavigation)
+                    .FirstOrDefaultAsync(v => v.IdVenta == idVenta);
+
                 if (venta == null)
                     return Json(new { success = false, mensaje = "Venta no encontrada." });
 
-                if (tipoPago == "Contado")
+                // Validar pertenencia del cliente si no es Administrador
+                string rolActual = (HttpContext.Session.GetString("Rol") ?? "").Trim();
+                if (rolActual.Equals("Cliente", StringComparison.OrdinalIgnoreCase))
+                {
+                    var usuarioActual = await _context.Usuarios.FirstOrDefaultAsync(u => u.IdUsuario == idUsuario.Value);
+                    var clienteActual = usuarioActual != null
+                        ? await _context.Clientes.FirstOrDefaultAsync(c => c.Correo != null && usuarioActual.Correo != null && c.Correo.ToLower() == usuarioActual.Correo.ToLower())
+                        : null;
+
+                    if (clienteActual != null && venta.IdCliente != clienteActual.IdCliente && venta.IdPedidoNavigation?.IdCliente != clienteActual.IdCliente)
+                    {
+                        return Json(new { success = false, mensaje = "No tienes autorización para procesar esta factura." });
+                    }
+                }
+
+                // VALIDACIÓN CRÍTICA ANTI DOBLE COBRO
+                if (string.Equals(venta.Estado, "Pagada", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Json(new { success = false, mensaje = "Este pago ya fue procesado anteriormente. No se realizó ningún cobro adicional." });
+                }
+                if (string.Equals(venta.Estado, "Anulada", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Json(new { success = false, mensaje = "Esta factura está anulada y no admite pagos." });
+                }
+
+                await using var tx = await _context.Database.BeginTransactionAsync();
+
+                if (string.Equals(tipoPago, "Contado", StringComparison.OrdinalIgnoreCase))
                 {
                     venta.Estado = "Pagada";
                     venta.MetodoPago = "Tarjeta (Simulado)";
@@ -401,25 +468,39 @@ namespace CARPINTEC_App.Controllers
                         }
                     }
                 }
-                else if (tipoPago == "Cuotas")
+                else if (string.Equals(tipoPago, "Cuotas", StringComparison.OrdinalIgnoreCase))
                 {
+                    int cuotasValidas = numeroCuotas is 3 or 6 or 12 ? numeroCuotas.Value : 3;
                     venta.Estado = "Pendiente";
-                    venta.MetodoPago = $"Crédito a {numeroCuotas} cuotas";
+                    venta.MetodoPago = $"Crédito a {cuotasValidas} cuotas";
                     // El pedido NO cambia de estado — NO pasa a "En Preparación" sin pago confirmado
+                }
+                else
+                {
+                    return Json(new { success = false, mensaje = "Tipo de pago no válido." });
                 }
 
                 _context.Update(venta);
                 await _context.SaveChangesAsync();
+                await tx.CommitAsync();
 
-                var mensaje = tipoPago == "Contado"
+                var mensaje = string.Equals(tipoPago, "Contado", StringComparison.OrdinalIgnoreCase)
                     ? "¡Pago procesado exitosamente! Tu pedido ahora está en preparación de fabricación."
-                    : $"Plan a {numeroCuotas} cuotas solicitado. Queda pendiente de validación por el supervisor.";
+                    : $"Plan a {(numeroCuotas is 3 or 6 or 12 ? numeroCuotas.Value : 3)} cuotas solicitado. Queda pendiente de validación por el supervisor.";
 
-                return Json(new { success = true, mensaje, tipoPago });
+                var payload = new { success = true, mensaje, tipoPago };
+                _securityGuard.SaveCompletedOperation(operationToken, payload);
+
+                return Json(payload);
             }
             catch (Exception)
             {
                 return Json(new { success = false, mensaje = "Error al procesar el pago. Inténtalo de nuevo." });
+            }
+            finally
+            {
+                _securityGuard.ReleaseLock(resourceLockKey);
+                if (opLockKey != null) _securityGuard.ReleaseLock(opLockKey);
             }
         }
 

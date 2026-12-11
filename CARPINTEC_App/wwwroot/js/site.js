@@ -1,4 +1,4 @@
-﻿/* ============================================================================
+/* ============================================================================
  * Archivo modificado: wwwroot/js/site.js
  * Cambio responsive realizado:
  *   - Control global del menú hamburguesa del Sidebar en pantallas pequeñas

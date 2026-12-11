@@ -8,7 +8,9 @@ namespace CARPINTEC_App.Models
         public decimal Subtotal { get; set; }
         public decimal CostoEnvio { get; set; }
         public string MetodoPago { get; set; } = "Tarjeta"; // "Tarjeta", "PSE", "Nequi", "Daviplata", "Cuotas"
+        public string? TipoPagoSeleccionado { get; set; } // "Contado" o "Cuotas" desde CheckoutSimulado
         public int? NumeroCuotas { get; set; }
+        public string? OperationToken { get; set; }
 
         // Datos de Dirección y Despacho
         public string? Ciudad { get; set; }

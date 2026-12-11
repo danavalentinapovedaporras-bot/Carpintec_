@@ -208,6 +208,7 @@
                 <!-- Card Content Area -->
                 <div class="p-5 sm:p-8 md:p-10">
                     <form class="space-y-6" id="login-form" method="post" action="@Url.Action("Ingresar", "Login")">
+                        @Html.AntiForgeryToken()
                         <input type="hidden" id="rol_input" name="rol" value="empleado" />
                         <!-- Dynamic Role Field -->
                         <div class="space-y-2 transition-opacity-transform opacity-100" id="dynamic-field-container" style="opacity: 1; transform: translateY(0px);">

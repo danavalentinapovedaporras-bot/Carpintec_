@@ -1260,6 +1260,7 @@
         }
 
         function resetSimuladorMiCot() {
+            registroPedidoMiCotEnCurso = false;
             const overlays = ['simMiCotOverlayProcesando', 'simMiCotOverlayExito', 'simMiCotOverlayError'];
             overlays.forEach(id => {
                 const el = document.getElementById(id);
@@ -1272,7 +1273,12 @@
             if (btn) btn.disabled = false;
         }
 
+        let registroPedidoMiCotEnCurso = false;
+
         async function ejecutarPagoMiCot() {
+            if (registroPedidoMiCotEnCurso) return;
+            registroPedidoMiCotEnCurso = true;
+
             const btnConfirmar = document.getElementById('btnConfirmarPagoMiCot');
             if (btnConfirmar) btnConfirmar.disabled = true;
 
@@ -1306,6 +1312,13 @@
                 const numeroCuotas = tipoPago === 'Cuotas' ? parseInt(document.getElementById('simMiCotSelectCuotas')?.value) || 3 : null;
 
                 const formData = new FormData();
+                const claveOperacion = 'carpintec-pedido-micot-' + [window.location.pathname, producto, madera, cantidad, alto, ancho, profundidad, totalVal].join('|');
+                let operationToken = sessionStorage.getItem(claveOperacion);
+                if (!operationToken) {
+                    operationToken = crypto.randomUUID();
+                    sessionStorage.setItem(claveOperacion, operationToken);
+                }
+                formData.append('operationToken', operationToken);
                 formData.append('nombreCliente', cliente);
                 formData.append('telefono', telefono);
                 formData.append('correo', email);

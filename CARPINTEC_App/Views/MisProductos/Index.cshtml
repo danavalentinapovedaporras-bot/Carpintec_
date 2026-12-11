@@ -1476,6 +1476,7 @@
         }
 
         function resetSimuladorCatalogo() {
+            registroPedidoCatalogoEnCurso = false;
             const overlays = ['simCatOverlayProcesando', 'simCatOverlayExito', 'simCatOverlayError'];
             overlays.forEach(id => {
                 const el = document.getElementById(id);
@@ -1488,7 +1489,12 @@
             if (btn) btn.disabled = false;
         }
 
+        let registroPedidoCatalogoEnCurso = false;
+
         async function ejecutarPagoCatalogo() {
+            if (registroPedidoCatalogoEnCurso) return;
+            registroPedidoCatalogoEnCurso = true;
+
             const btnConfirmar = document.getElementById('btnConfirmarPagoCatalogo');
             if (btnConfirmar) btnConfirmar.disabled = true;
 
@@ -1523,6 +1529,13 @@
                 const numeroCuotas = tipoPago === 'Cuotas' ? parseInt(document.getElementById('simCatSelectCuotas')?.value) || 3 : null;
 
                 const formData = new FormData();
+                const claveOperacion = 'carpintec-pedido-catalogo-' + [window.location.pathname, producto, maderaTexto, cantidad, alto, ancho, profundidad, totalVal].join('|');
+                let operationToken = sessionStorage.getItem(claveOperacion);
+                if (!operationToken) {
+                    operationToken = crypto.randomUUID();
+                    sessionStorage.setItem(claveOperacion, operationToken);
+                }
+                formData.append('operationToken', operationToken);
                 formData.append('nombreCliente', cliente);
                 formData.append('telefono', telefono);
                 formData.append('correo', email);

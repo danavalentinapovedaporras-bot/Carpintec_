@@ -1,10 +1,12 @@
 using CARPINTEC_App.Data;
 using CARPINTEC_App.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace CARPINTEC_App.Controllers
 {
+    [Authorize]
     public class GestionFacturasController : Controller
     {
         private readonly CarpintecContext _context;

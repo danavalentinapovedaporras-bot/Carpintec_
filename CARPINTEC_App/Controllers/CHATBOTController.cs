@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using CARPINTEC_App.Models;
 using CARPINTEC_App.Data;
@@ -38,6 +39,7 @@ namespace CARPINTEC_App.Controllers
         /// Consulta la base de datos, métricas ERP y guías paso a paso del sistema.
         /// </summary>
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> Preguntar([FromBody] MensajeChatbot mensaje)
         {
             if (mensaje == null || string.IsNullOrWhiteSpace(mensaje.Mensaje))
@@ -96,6 +98,7 @@ namespace CARPINTEC_App.Controllers
         /// No tiene acceso a datos administrativos ni de nómina o ERP.
         /// </summary>
         [HttpPost]
+        [AllowAnonymous]
         public async Task<IActionResult> PreguntarPublico([FromBody] MensajeChatbot mensaje)
         {
             if (mensaje == null || string.IsNullOrWhiteSpace(mensaje.Mensaje))

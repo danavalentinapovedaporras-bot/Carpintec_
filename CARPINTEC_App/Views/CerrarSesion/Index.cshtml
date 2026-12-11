@@ -156,11 +156,14 @@
             <h1 class="text-2xl sm:text-3xl md:font-headline-xl md:text-headline-xl text-white font-bold mb-3 sm:mb-md">¿Deseas finalizar tu sesión?</h1>
             <p class="font-body-sm text-xs sm:text-body-sm text-white/70 mb-6 sm:mb-xl italic">Asegúrate de haber guardado todos los cambios antes de cerrar sesión</p>
             <div class="flex flex-col gap-4 sm:gap-md">
-                <button class="w-full bg-[#2D221B] text-white py-3.5 sm:py-md px-6 sm:px-xl rounded-full text-base sm:font-headline-md sm:text-headline-md flex items-center justify-center gap-base shadow-lg hover:bg-[#442a22] transition-all active:scale-95" onclick="handleLogout()">
-                    <span class="material-symbols-outlined">logout</span>
-                    <span>Cerrar Sesión</span>
-                </button>
-                <button class="w-full text-white/70 hover:text-white font-label-md uppercase tracking-widest transition-all active:scale-98 py-2" onclick="handleCancel()">
+                <form id="formConfirmarLogout" asp-controller="CerrarSesion" asp-action="Confirmar" method="post" onsubmit="handleLogoutSubmit(event)">
+                    @Html.AntiForgeryToken()
+                    <button id="btnConfirmarLogout" type="submit" class="w-full bg-[#2D221B] text-white py-3.5 sm:py-md px-6 sm:px-xl rounded-full text-base sm:font-headline-md sm:text-headline-md flex items-center justify-center gap-base shadow-lg hover:bg-[#442a22] transition-all active:scale-95">
+                        <span class="material-symbols-outlined">logout</span>
+                        <span>Cerrar Sesión</span>
+                    </button>
+                </form>
+                <button type="button" class="w-full text-white/70 hover:text-white font-label-md uppercase tracking-widest transition-all active:scale-98 py-2" onclick="handleCancel()">
                     <span class="border-b border-white/30">Volver al Panel</span>
                 </button>
             </div>
@@ -169,33 +172,38 @@
 
     <!-- Micro-interactions Script -->
     <script>
-            function handleLogout() {
-                const btn = event.currentTarget;
-                btn.innerHTML = `
-                            <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                            </svg>
-                            <span>Saliendo...</span>
-                        `;
-                btn.classList.add('opacity-80', 'cursor-not-allowed');
-
-                setTimeout(() => {
-                    document.body.style.transition = 'opacity 0.5s ease-out';
-                    document.body.style.opacity = '0';
-                    console.log("Sesión cerrada exitosamente.");
-                }, 800);
+            let logoutSubmitted = false;
+            function handleLogoutSubmit(e) {
+                if (logoutSubmitted) {
+                    e.preventDefault();
+                    return false;
+                }
+                logoutSubmitted = true;
+                const btn = document.getElementById('btnConfirmarLogout');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = `
+                        <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span>Saliendo...</span>
+                    `;
+                    btn.classList.add('opacity-80', 'cursor-not-allowed');
+                }
+                return true;
             }
 
             function handleCancel() {
-                console.log("Operación cancelada. Regresando al panel.");
                 const modal = document.querySelector('.modal-entrance');
-                modal.style.transition = 'transform 0.2s ease-in, opacity 0.2s ease-in';
-                modal.style.transform = 'scale(0.98)';
-                modal.style.opacity = '0.5';
+                if (modal) {
+                    modal.style.transition = 'transform 0.2s ease-in, opacity 0.2s ease-in';
+                    modal.style.transform = 'scale(0.98)';
+                    modal.style.opacity = '0.5';
+                }
 
                 setTimeout(() => {
-                    window.history.back();
+                    window.location.href = '@(ViewBag.DashboardUrl ?? "/Login")';
                 }, 200);
             }
     </script>

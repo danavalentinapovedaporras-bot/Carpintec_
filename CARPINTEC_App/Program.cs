@@ -1,16 +1,22 @@
 using CARPINTEC_App.Data;
+using CARPINTEC_App.Filters;
 using CARPINTEC_App.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // =========================
-// Servicios MVC
+// Servicios MVC y Filtro Global Anti-Caché / Sesión
 // =========================
-builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<NoCacheAndSessionFilter>();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.AddService<NoCacheAndSessionFilter>();
+});
 
 // =========================
 // Base de datos
@@ -24,6 +30,7 @@ builder.Services.AddDbContext<CarpintecContext>(options =>
 // =========================
 // Registrar servicios
 // =========================
+builder.Services.AddSingleton<SecurityGuardService>();
 builder.Services.AddScoped<TokenService>();
 
 // Servicio del Chatbot Administrativo (ERP y Base de Datos)
@@ -80,10 +87,55 @@ builder.Services.AddAuthentication(options =>
             return Task.CompletedTask;
         },
 
-        // Si no hay JWT válido, regresar al Login
+        // Validar que el token no haya sido revocado al cerrar sesión y la sesión siga activa
+        OnTokenValidated = context =>
+        {
+            var guard = context.HttpContext.RequestServices.GetRequiredService<SecurityGuardService>();
+            var jti = context.Principal?.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+            if (guard.IsTokenRevoked(jti))
+            {
+                context.Fail("Token revocado al cerrar sesión.");
+                return Task.CompletedTask;
+            }
+
+            int? idUsuarioSession = context.HttpContext.Session.GetInt32("IdUsuario");
+            if (!idUsuarioSession.HasValue || idUsuarioSession.Value <= 0)
+            {
+                context.Fail("La sesión ha finalizado.");
+            }
+
+            return Task.CompletedTask;
+        },
+
+        // Si no hay JWT válido, regresar al Login (o 401 si es petición AJAX)
         OnChallenge = context =>
         {
             context.HandleResponse();
+
+            context.Response.Cookies.Delete("tokenJwt", new CookieOptions
+            {
+                Path = "/",
+                HttpOnly = true,
+                Secure = false,
+                SameSite = SameSiteMode.Strict
+            });
+            context.Response.Cookies.Delete(".AspNetCore.Session", new CookieOptions
+            {
+                Path = "/"
+            });
+            context.Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0";
+            context.Response.Headers["Pragma"] = "no-cache";
+            context.Response.Headers["Expires"] = "-1";
+
+            bool isAjax = context.Request.Headers["X-Requested-With"] == "XMLHttpRequest" ||
+                          context.Request.Headers.Accept.ToString().Contains("application/json");
+
+            if (isAjax)
+            {
+                context.Response.StatusCode = 401;
+                context.Response.ContentType = "application/json";
+                return context.Response.WriteAsync("{\"success\":false,\"mensaje\":\"Sesión finalizada o no autorizada. Por favor inicia sesión.\"}");
+            }
 
             context.Response.Redirect("/Login");
 
@@ -176,6 +228,18 @@ try
             BEGIN
                 ALTER TABLE Empleado ADD CONSTRAINT FK_Empleado_Usuario FOREIGN KEY (IdUsuario) REFERENCES Usuario(IdUsuario);
             END
+        END
+        IF NOT EXISTS (SELECT 1 FROM sys.tables WHERE name = 'MensajeContacto')
+        BEGIN
+            CREATE TABLE MensajeContacto (
+                IdMensajeContacto INT IDENTITY(1,1) PRIMARY KEY,
+                Nombre NVARCHAR(100) NOT NULL,
+                Correo NVARCHAR(100) NOT NULL,
+                Asunto NVARCHAR(150) NOT NULL,
+                Mensaje NVARCHAR(1000) NOT NULL,
+                Estado NVARCHAR(30) NOT NULL DEFAULT 'Nuevo',
+                FechaEnvio DATETIME NOT NULL DEFAULT GETDATE()
+            );
         END
     ");
 }

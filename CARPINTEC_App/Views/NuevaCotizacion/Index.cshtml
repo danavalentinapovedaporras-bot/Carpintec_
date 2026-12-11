@@ -1315,6 +1315,7 @@
         }
 
         function resetSimuladorPago() {
+            registroPedidoEnCurso = false;
             const overlays = ['simOverlayProcesando', 'simOverlayExito', 'simOverlayError'];
             overlays.forEach(id => {
                 const el = document.getElementById(id);
@@ -1327,8 +1328,13 @@
             if (btn) btn.disabled = false;
         }
 
+        let registroPedidoEnCurso = false;
+
         // Ejecutar pago y guardar en BD únicamente al confirmar
         async function ejecutarPagoCotizacion() {
+            if (registroPedidoEnCurso) return;
+            registroPedidoEnCurso = true;
+
             const btnConfirmar = document.getElementById('btnConfirmarPagoSimulador');
             if (btnConfirmar) btnConfirmar.disabled = true;
 
@@ -1364,6 +1370,7 @@
 
                 if (!direccion || !municipio || !localidad) {
                     alert('Por favor ingresa la dirección, municipio y localidad para el despacho.');
+                    registroPedidoEnCurso = false;
                     if (btnConfirmar) btnConfirmar.disabled = false;
                     if (overlayProc) { overlayProc.classList.add('hidden'); overlayProc.classList.remove('flex'); }
                     return;
@@ -1383,6 +1390,13 @@
                 const numeroCuotas = tipoPago === 'Cuotas' ? parseInt(document.getElementById('simSelectCuotas')?.value) || 3 : null;
 
                 const formData = new FormData();
+                const claveOperacion = 'carpintec-pedido-nueva-' + [window.location.pathname, producto, maderaNombre, cantidad, alto, ancho, profundidad, totalNumerico].join('|');
+                let operationToken = sessionStorage.getItem(claveOperacion);
+                if (!operationToken) {
+                    operationToken = crypto.randomUUID();
+                    sessionStorage.setItem(claveOperacion, operationToken);
+                }
+                formData.append('operationToken', operationToken);
                 formData.append('nombreCliente', nombre);
                 formData.append('telefono', telefono);
                 formData.append('correo', correo);
@@ -1423,6 +1437,7 @@
                     const cardTitular = (document.getElementById('card-titular')?.value || '').trim();
                     if (!cardNumber || !cardExpiry || !cardCvv) {
                         alert('Por favor ingresa los datos completos de la tarjeta de pago.');
+                        registroPedidoEnCurso = false;
                         if (btnConfirmar) btnConfirmar.disabled = false;
                         if (overlayProc) { overlayProc.classList.add('hidden'); overlayProc.classList.remove('flex'); }
                         return;
@@ -1438,6 +1453,7 @@
                     const emailPse = (document.getElementById('pse-email')?.value || '').trim();
                     if (!docPse || !emailPse) {
                         alert('Por favor ingresa tu documento y correo registrado en PSE.');
+                        registroPedidoEnCurso = false;
                         if (btnConfirmar) btnConfirmar.disabled = false;
                         if (overlayProc) { overlayProc.classList.add('hidden'); overlayProc.classList.remove('flex'); }
                         return;
@@ -1450,6 +1466,7 @@
                     const telNequi = (document.getElementById('nequi-telefono')?.value || '').trim();
                     if (!telNequi) {
                         alert('Por favor ingresa tu número de celular registrado en Nequi.');
+                        registroPedidoEnCurso = false;
                         if (btnConfirmar) btnConfirmar.disabled = false;
                         if (overlayProc) { overlayProc.classList.add('hidden'); overlayProc.classList.remove('flex'); }
                         return;
@@ -1460,6 +1477,7 @@
                     const docDavi = (document.getElementById('daviplata-doc')?.value || '').trim();
                     if (!telDavi || !docDavi) {
                         alert('Por favor ingresa tu número Daviplata y documento.');
+                        registroPedidoEnCurso = false;
                         if (btnConfirmar) btnConfirmar.disabled = false;
                         if (overlayProc) { overlayProc.classList.add('hidden'); overlayProc.classList.remove('flex'); }
                         return;
@@ -1512,6 +1530,8 @@
                         overlayExito.classList.add('flex');
                     }
                 } else {
+                    registroPedidoEnCurso = false;
+                    sessionStorage.removeItem(claveOperacion);
                     if (btnConfirmar) btnConfirmar.disabled = false;
                     const elErr = document.getElementById('simMensajeError');
                     if (elErr) elErr.textContent = (data && data.message) ? data.message : 'Error desconocido al procesar el pago.';
@@ -1524,6 +1544,8 @@
                 }
             } catch (err) {
                 console.error('Error al procesar el pago:', err);
+                registroPedidoEnCurso = false;
+                sessionStorage.removeItem('carpintec-pedido-nueva-' + window.location.pathname);
                 if (btnConfirmar) btnConfirmar.disabled = false;
                 if (overlayProc) {
                     overlayProc.classList.add('hidden');
