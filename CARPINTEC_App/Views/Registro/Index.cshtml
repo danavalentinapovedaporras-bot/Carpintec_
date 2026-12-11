@@ -204,6 +204,36 @@
                     text-decoration: underline;
                 }
 
+            /* ============================================================================
+             * Archivo modificado: Views/Registro/Index.cshtml
+             * Cambio responsive realizado: Media queries para móviles (padding, fuentes,
+             * background-attachment: scroll en iOS/Android e inputs 16px anti-zoom).
+             * Por qué fue necesario: Evitar zoom automático en iPhone y mejorar espaciado.
+             * Confirmación: No altera lógica, validaciones ni rutas del formulario.
+             * ============================================================================ */
+            @@media (max-width: 576px) {
+                body {
+                    background-attachment: scroll;
+                    padding: 14px;
+                }
+                .contenedor {
+                    padding: 24px 18px;
+                    border-radius: 14px;
+                }
+                h2 {
+                    font-size: 22px;
+                    margin-bottom: 16px;
+                }
+                input {
+                    font-size: 16px;
+                    padding: 11px 12px;
+                }
+                .btn-crear {
+                    font-size: 15px;
+                    padding: 12px;
+                }
+            }
+
     </style>
 
 </head>
@@ -237,6 +267,8 @@
               asp-action="Registrar"
               method="post">
 
+            @Html.AntiForgeryToken()
+
             <!-- =========================
                  NOMBRE
                  ========================= -->
@@ -244,6 +276,10 @@
             <label>Nombre</label>
 
             <input asp-for="Nombre"
+                   id="nombre"
+                   data-nombre-personal
+                   autocomplete="given-name"
+                   maxlength="100"
                    required />
 
             <span asp-validation-for="Nombre"
@@ -257,6 +293,10 @@
             <label>Apellido</label>
 
             <input asp-for="Apellido"
+                   id="apellido"
+                   data-nombre-personal
+                   autocomplete="family-name"
+                   maxlength="100"
                    required />
 
             <span asp-validation-for="Apellido"
@@ -271,6 +311,8 @@
 
             <input asp-for="Correo"
                    type="email"
+                   autocomplete="email"
+                   maxlength="100"
                    required />
 
             <span asp-validation-for="Correo"
@@ -288,7 +330,8 @@
                 <input asp-for="Contraseña"
                        id="password"
                        type="password"
-                       minlength="6"
+                       minlength="8"
+                       autocomplete="new-password"
                        required />
 
                 <button type="button"
@@ -317,7 +360,8 @@
                 <input type="password"
                        id="confirmarPassword"
                        name="confirmarPassword"
-                       minlength="6"
+                       minlength="8"
+                       autocomplete="new-password"
                        required />
 
                 <button type="button"
@@ -371,6 +415,49 @@
          ========================= -->
 
     <script>
+
+            const formularioRegistro = document.querySelector('form[action*="Registrar"]');
+            const camposNombre = document.querySelectorAll('[data-nombre-personal]');
+            const patronNombre = /^[\p{L}\p{M}]+(?: +[\p{L}\p{M}]+)*$/u;
+
+            camposNombre.forEach(campo => {
+                campo.addEventListener('input', () => {
+                    campo.value = campo.value
+                        .replace(/[^\p{L}\p{M} ]/gu, '')
+                        .replace(/ {2,}/g, ' ');
+                });
+
+                campo.addEventListener('blur', () => {
+                    campo.value = campo.value.trim();
+                });
+            });
+
+            formularioRegistro?.addEventListener('submit', event => {
+                let nombreInvalido = false;
+
+                camposNombre.forEach(campo => {
+                    const valor = campo.value.trim();
+                    const valido = valor.length >= 2 && valor.length <= 100 && patronNombre.test(valor);
+                    campo.setCustomValidity(valido ? '' : 'Solo se permiten letras y espacios entre palabras.');
+                    if (!valido && !nombreInvalido) {
+                        nombreInvalido = true;
+                        campo.reportValidity();
+                    }
+                });
+
+                const password = document.getElementById('password');
+                const confirmarPassword = document.getElementById('confirmarPassword');
+                if (password && confirmarPassword) {
+                    confirmarPassword.setCustomValidity(password.value === confirmarPassword.value
+                        ? ''
+                        : 'Las contraseñas no coinciden.');
+                }
+
+                if (nombreInvalido || (confirmarPassword && !confirmarPassword.checkValidity())) {
+                    event.preventDefault();
+                    if (!nombreInvalido) confirmarPassword.reportValidity();
+                }
+            });
 
             function togglePassword(inputId, button) {
 

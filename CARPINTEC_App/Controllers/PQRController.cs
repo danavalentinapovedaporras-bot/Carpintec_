@@ -1,4 +1,4 @@
-﻿using CARPINTEC_App.Data;
+using CARPINTEC_App.Data;
 using CARPINTEC_App.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -27,10 +27,10 @@ namespace CARPINTEC_App.Controllers
 
 
             // Estadísticas
-            ViewBag.Pendientes = listaPqr.Count(p => p.Estado == "Pendiente");
+            ViewBag.Pendientes = listaPqr.Count(p => p.Estado == "Pendiente" || p.Estado == "Abierto");
             ViewBag.EnProceso = listaPqr.Count(p => p.Estado == "En proceso");
-            ViewBag.Respondidas = listaPqr.Count(p => p.Estado == "Respondida");
-            ViewBag.Cerradas = listaPqr.Count(p => p.Estado == "Cerrada");
+            ViewBag.Respondidas = listaPqr.Count(p => p.Estado == "Respondida" || p.Estado == "Resuelta");
+            ViewBag.Cerradas = listaPqr.Count(p => p.Estado == "Cerrada" || p.Estado == "Cerrado");
 
 
             // Clientes para el modal de crear PQR

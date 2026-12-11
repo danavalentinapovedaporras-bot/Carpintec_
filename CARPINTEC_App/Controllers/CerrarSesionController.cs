@@ -1,83 +1,79 @@
-﻿using Microsoft.AspNetCore.Http;
+using CARPINTEC_App.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace CARPINTEC_App.Controllers
 {
+    [Authorize]
     public class CerrarSesionController : Controller
     {
-        // GET: CerrarSesionController
-        public ActionResult Index()
+        private readonly SecurityGuardService _securityGuard;
+
+        public CerrarSesionController(SecurityGuardService securityGuard)
         {
+            _securityGuard = securityGuard;
+        }
+
+        // GET: CerrarSesion
+        [HttpGet]
+        public IActionResult Index()
+        {
+            string rol = (HttpContext.Session.GetString("Rol") ?? "").Trim().ToLower();
+            ViewBag.DashboardUrl = rol switch
+            {
+                "administrador" => "/Dashboard",
+                "empleado" => "/DashboardEmpleado",
+                "cliente" => "/DashboardCliente",
+                _ => "/Login"
+            };
             return View();
         }
 
-        // GET: CerrarSesionController/Details/5
-        public ActionResult Details(int id)
-        {
-            return View();
-        }
-
-        // GET: CerrarSesionController/Create
-        public ActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: CerrarSesionController/Create
+        // POST: CerrarSesion/Confirmar
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
+        public IActionResult Confirmar()
         {
             try
             {
-                return RedirectToAction(nameof(Index));
+                string? rawToken = Request.Cookies["tokenJwt"];
+                if (!string.IsNullOrWhiteSpace(rawToken))
+                {
+                    var handler = new JwtSecurityTokenHandler();
+                    if (handler.CanReadToken(rawToken))
+                    {
+                        var jwt = handler.ReadJwtToken(rawToken);
+                        string? jti = jwt.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Jti)?.Value;
+                        DateTimeOffset exp = jwt.ValidTo != DateTime.MinValue
+                            ? new DateTimeOffset(DateTime.SpecifyKind(jwt.ValidTo, DateTimeKind.Utc))
+                            : DateTimeOffset.UtcNow.AddHours(2);
+                        _securityGuard.RevokeToken(jti, exp);
+                    }
+                }
             }
             catch
             {
-                return View();
+                // Ignorar error de lectura si el token ya expiró
             }
-        }
 
-        // GET: CerrarSesionController/Edit/5
-        public ActionResult Edit(int id)
-        {
-            return View();
-        }
+            HttpContext.Session.Clear();
+            Response.Cookies.Delete("tokenJwt", new CookieOptions
+            {
+                Path = "/",
+                HttpOnly = true,
+                Secure = false,
+                SameSite = SameSiteMode.Strict
+            });
+            Response.Cookies.Delete(".AspNetCore.Session", new CookieOptions { Path = "/" });
 
-        // POST: CerrarSesionController/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
+            Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0";
+            Response.Headers["Pragma"] = "no-cache";
+            Response.Headers["Expires"] = "-1";
 
-        // GET: CerrarSesionController/Delete/5
-        public ActionResult Delete(int id)
-        {
-            return View();
-        }
-
-        // POST: CerrarSesionController/Delete/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
+            TempData["Success"] = "Has cerrado sesión correctamente.";
+            return RedirectToAction("Index", "Login");
         }
     }
 }

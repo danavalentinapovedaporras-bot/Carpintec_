@@ -127,13 +127,27 @@
         }
     </style>
 </head>
-<body class="bg-background text-on-background font-body-md">
+@* ============================================================================
+   Archivo modificado: Views/Home/Index.cshtml
+   Cambio responsive realizado:
+     - Agregado overflow-x-hidden y min-height adaptable en body.
+     - Activación del botón hamburguesa móvil (#mobile-menu-btn) con JS,
+       incluyendo enlace a Iniciar sesión y cierre automático al navegar.
+     - Escala tipográfica adaptable en Hero, altura adaptable de imagen en Acerca de,
+       espaciado responsive en formulario de contacto, footer y widget Chatbot.
+   Por qué fue necesario:
+     - El menú hamburguesa de Home no tenía manejador JS en móvil y los tamaños
+       fijos de texto/hero/chatbot necesitaban ajuste en pantallas <= 640px.
+   Confirmación:
+     - Conserva intactos todos los catálogos modales, enlaces y Chatbot público.
+   ============================================================================ *@
+<body class="bg-background text-on-background font-body-md overflow-x-hidden">
     <!-- TopAppBar -->
     <header class="bg-primary dark:bg-primary-container shadow-md fixed top-0 w-full z-50 border-b-4 border-primary dark:border-primary-fixed">
-        <div class="flex justify-between items-center px-margin-mobile md:px-margin-desktop py-4 w-full max-w-container-max mx-auto">
+        <div class="flex justify-between items-center px-margin-mobile md:px-margin-desktop py-3 sm:py-4 w-full max-w-container-max mx-auto">
             <div class="flex items-center gap-2">
                 <img alt="Carpintec Logo"
-                     class="h-8 w-8 object-contain mr-2"
+                     class="h-8 w-8 object-contain mr-1 sm:mr-2"
                      src="~/images/logo.png">
 
                 <span class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg font-bold text-on-primary dark:text-on-primary-container tracking-tight">
@@ -141,8 +155,8 @@
                 </span>
             </div>
             <!-- Mobile Menu Toggle -->
-            <button class="md:hidden text-on-primary" id="mobile-menu-btn" type="button">
-                <span class="material-symbols-outlined text-4xl">menu</span>
+            <button class="md:hidden text-on-primary p-1 rounded-lg hover:bg-white/10 transition" id="mobile-menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false">
+                <span class="material-symbols-outlined text-3xl sm:text-4xl" id="mobile-menu-icon">menu</span>
             </button>
             <!-- Desktop Nav -->
             <nav class="hidden md:flex items-center space-x-8">
@@ -158,22 +172,27 @@
             </nav>
         </div>
         <!-- Mobile Dropdown Menu -->
-        <div class="hidden absolute top-full left-0 w-full bg-primary border-t border-on-primary/10 flex-col p-6 space-y-4 shadow-xl" id="mobile-menu">
-            <a class="mobile-nav-active font-label-md text-label-md" href="#inicio">Inicio</a>
-            <a class="text-on-primary/80 font-label-md text-label-md" href="#acerca-de">Acerca de</a>
-            <a class="text-on-primary/80 font-label-md text-label-md" href="#servicios">Servicios</a>
-            <a class="text-on-primary/80 font-label-md text-label-md" href="#trabajos">Trabajos</a>
+        <div class="hidden md:hidden absolute top-full left-0 w-full bg-primary border-t border-on-primary/10 flex-col p-6 space-y-4 shadow-xl" id="mobile-menu">
+            <a class="mobile-nav-active font-label-md text-label-md block py-1" href="#inicio">Inicio</a>
+            <a class="text-on-primary/80 font-label-md text-label-md block py-1" href="#acerca-de">Acerca de</a>
+            <a class="text-on-primary/80 font-label-md text-label-md block py-1" href="#servicios">Servicios</a>
+            <a class="text-on-primary/80 font-label-md text-label-md block py-1" href="#trabajos">Trabajos</a>
             <hr class="border-on-primary/20">
-            <a class="bg-primary-fixed text-on-primary-fixed px-6 py-3 rounded-full font-bold text-center" href="#contacto-form">Contacto</a>
+            <a asp-controller="Login"
+               asp-action="Index"
+               class="bg-white/15 text-on-primary px-6 py-3 rounded-full font-bold text-center block">
+                Iniciar sesión
+            </a>
+            <a class="bg-primary-fixed text-on-primary-fixed px-6 py-3 rounded-full font-bold text-center block" href="#contacto-form">Contacto</a>
         </div>
     </header>
 
-    <main class="mt-16">
+    <main class="mt-14 sm:mt-16">
         <!-- Hero Section -->
-        <section class="relative min-h-[600px] flex items-center justify-center bg-cover bg-center" id="inicio" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBIRI0zzQd6UKFQGDFcHlHhktv2loHmc-9CSBZq5t8E-5kVrgRgQtzAlvG5ih-eT1ZykFCypW9CooXTBwgTNR6am3ArTkLSpioPLADeUl5w5ZH7xinNNvWjJ1pINpFrz4a_E-jzNsO2M4oEY1JdZZtSDQ_3Mj7bEYsmzUGqBVPD2jobDC7xdE2ovb0u_D3KDx1IYyVXu1yocowQmJG3kcpBHOYPXpzlmL_MEioZJShFdlwyk5AULwv_MPPgKuavUfTt2NSR7XtEsncAJ2o');">
+        <section class="relative min-h-[420px] sm:min-h-[520px] md:min-h-[600px] flex items-center justify-center bg-cover bg-center" id="inicio" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBIRI0zzQd6UKFQGDFcHlHhktv2loHmc-9CSBZq5t8E-5kVrgRgQtzAlvG5ih-eT1ZykFCypW9CooXTBwgTNR6am3ArTkLSpioPLADeUl5w5ZH7xinNNvWjJ1pINpFrz4a_E-jzNsO2M4oEY1JdZZtSDQ_3Mj7bEYsmzUGqBVPD2jobDC7xdE2ovb0u_D3KDx1IYyVXu1yocowQmJG3kcpBHOYPXpzlmL_MEioZJShFdlwyk5AULwv_MPPgKuavUfTt2NSR7XtEsncAJ2o');">
             <div class="absolute inset-0 hero-overlay"></div>
             <div class="relative z-20 flex flex-col items-center justify-center text-center px-4">
-                <h1 class="font-display-lg text-display-lg text-white drop-shadow-lg mb-4">
+                <h1 class="text-3xl sm:text-4xl md:font-display-lg md:text-display-lg font-bold text-white drop-shadow-lg mb-4 leading-tight">
                     Pequeños detalles, grandes resultados
                 </h1>
                 <div class="w-24 h-1 bg-primary-fixed rounded-full shadow-sm"></div>
@@ -181,20 +200,20 @@
         </section>
 
         <!-- Acerca de Section -->
-        <section class="py-16 md:py-24 bg-surface section-frame" id="acerca-de">
-            <div class="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto flex flex-col md:flex-row items-center gap-12">
-                <div class="md:w-1/2 order-2 md:order-1">
+        <section class="py-12 sm:py-16 md:py-24 bg-surface section-frame" id="acerca-de">
+            <div class="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto flex flex-col md:flex-row items-center gap-8 md:gap-12">
+                <div class="w-full md:w-1/2 order-2 md:order-1">
                     <h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mb-6 relative">
                         Acerca de
                         <span class="block w-16 h-1 bg-secondary mt-2"></span>
                     </h2>
-                    <p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+                    <p class="font-body-lg text-base sm:text-body-lg text-on-surface-variant leading-relaxed">
                         Carpintec es un proyecto dedicado al diseño y fabricación de muebles en madera, ofreciendo soluciones personalizadas con calidad, innovación y cumplimiento, apoyado en un sistema que optimiza la gestión de clientes, cotizaciones y pedidos.
                     </p>
                 </div>
-                <div class="md:w-1/2 order-1 md:order-2">
+                <div class="w-full md:w-1/2 order-1 md:order-2">
                     <div class="relative p-2 border-4 border-primary">
-                        <img alt="Artesana trabajando" class="w-full h-[400px] object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC6W4-QZ06te5tSfP0ssLG7MS-A66MpUZLQJT74tjKeYPIa9jNhSpX3i00u3jTV6PG12_8QselkfHf4t_WlCl6C_k2WyyyPpo_rN0VtERK7y6bL7lo2DqbSUr-Pnb-W2TWz9ukAIQAyXbUIEpC7vE-HDqE4-sF2puoxcNcKbpt-rvZw8VbIwU_5niQbmn2wKMy_TN50DMpGtjvyyxBK-yYK1642IVCLS1f8BsLr0Pxp5-zCCpthRsyrepXVNHHFEjVM4TVTaTmE9HB4">
+                        <img alt="Artesana trabajando" class="w-full h-64 sm:h-80 md:h-[400px] object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC6W4-QZ06te5tSfP0ssLG7MS-A66MpUZLQJT74tjKeYPIa9jNhSpX3i00u3jTV6PG12_8QselkfHf4t_WlCl6C_k2WyyyPpo_rN0VtERK7y6bL7lo2DqbSUr-Pnb-W2TWz9ukAIQAyXbUIEpC7vE-HDqE4-sF2puoxcNcKbpt-rvZw8VbIwU_5niQbmn2wKMy_TN50DMpGtjvyyxBK-yYK1642IVCLS1f8BsLr0Pxp5-zCCpthRsyrepXVNHHFEjVM4TVTaTmE9HB4">
                     </div>
                 </div>
             </div>
@@ -711,7 +730,7 @@
                     <h2 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mb-4">Envíanos un mensaje</h2>
                     <p class="font-body-md text-on-surface-variant">¿Tienes un proyecto en mente? Cuéntanos tu idea y te ayudaremos a hacerla realidad.</p>
                 </div>
-                <form class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white p-8 rounded-xl shadow-sm border border-outline-variant">
+                <form class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 bg-white p-5 sm:p-8 rounded-xl shadow-sm border border-outline-variant">
                     <div class="md:col-span-1">
                         <label class="block font-label-md text-label-md text-on-surface-variant mb-2">Nombre</label>
                         <input class="w-full px-4 py-3 border border-outline-variant rounded focus:border-primary focus:ring-1 focus:ring-primary outline-none bg-background" placeholder="Tu nombre completo" type="text">
@@ -729,7 +748,7 @@
                         <textarea class="w-full px-4 py-3 border border-outline-variant rounded focus:border-primary focus:ring-1 focus:ring-primary outline-none bg-background" placeholder="Describe tu proyecto o consulta..." rows="4"></textarea>
                     </div>
                     <div class="md:col-span-2 flex justify-center">
-                        <button class="bg-primary text-white px-8 py-3 rounded font-bold hover:bg-secondary transition-all flex items-center gap-2" type="submit">
+                        <button class="w-full sm:w-auto justify-center bg-primary text-white px-8 py-3 rounded font-bold hover:bg-secondary transition-all flex items-center gap-2" type="submit">
                             Enviar Mensaje <span class="material-symbols-outlined">send</span>
                         </button>
                     </div>
@@ -739,14 +758,14 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-on-background dark:bg-surface-dim border-t-4 border-primary" id="footer-info">
-        <div class="flex flex-col md:flex-row justify-between items-center px-margin-mobile md:px-margin-desktop py-12 w-full max-w-container-max mx-auto">
-            <div class="font-headline-lg text-headline-lg text-primary-fixed font-bold mb-2">
+    <footer class="bg-on-background dark:bg-surface-dim border-t-4 border-primary text-white/80" id="footer-info">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-4 px-margin-mobile md:px-margin-desktop py-10 sm:py-12 w-full max-w-container-max mx-auto text-center md:text-left">
+            <div class="font-headline-lg text-2xl sm:text-headline-lg text-primary-fixed font-bold">
                 CARPINTEC
             </div>
 
-            <p>© 2026 CARPINTEC. Artesanía en Madera.</p>
-            <nav class="flex flex-wrap justify-center gap-6">
+            <p class="text-sm">© 2026 CARPINTEC. Artesanía en Madera.</p>
+            <nav class="flex flex-wrap justify-center gap-4 sm:gap-6">
                 <a class="font-label-md text-label-md text-primary-fixed font-bold" href="#inicio">Inicio</a>
                 <a class="font-label-md text-label-md text-surface-variant dark:text-on-surface-variant hover:text-primary-fixed-dim transition-colors" href="#acerca-de">Acerca de</a>
                 <a class="font-label-md text-label-md text-surface-variant dark:text-on-surface-variant hover:text-primary-fixed-dim transition-colors" href="#servicios">Servicios</a>
@@ -827,28 +846,54 @@
                     modalMuebles.close();
                 }
             });
+
+            // Control de menú hamburguesa responsive en Home
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileMenuIcon = document.getElementById('mobile-menu-icon');
+
+            if (mobileMenuBtn && mobileMenu) {
+                mobileMenuBtn.addEventListener('click', () => {
+                    const isHidden = mobileMenu.classList.contains('hidden');
+                    mobileMenu.classList.toggle('hidden');
+                    mobileMenu.classList.toggle('flex');
+                    mobileMenuBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+                    if (mobileMenuIcon) {
+                        mobileMenuIcon.textContent = isHidden ? 'close' : 'menu';
+                    }
+                });
+
+                mobileMenu.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.add('hidden');
+                        mobileMenu.classList.remove('flex');
+                        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+                        if (mobileMenuIcon) mobileMenuIcon.textContent = 'menu';
+                    });
+                });
+            }
     </script>
     <!-- ========================================================================= -->
     <!-- CHATBOT PÚBLICO CARPINTEC (Atención a visitantes de la página web)        -->
     <!-- Enfocado únicamente en información general, productos, contacto y FAQ.    -->
     <!-- Desacoplado del ERP administrativo y con regla estricta para cotizaciones.-->
     <!-- ========================================================================= -->
-    <div id="chatbot-container" class="fixed bottom-6 right-6 z-50">
+    <div id="chatbot-container" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
 
         <!-- Botón flotante para abrir el chatbot público -->
         <button id="chatbot-open-btn"
                 onclick="abrirChatbot()"
                 title="Hablar con asesor virtual"
-                class="bg-primary text-white w-16 h-16 rounded-full shadow-2xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-200 border-2 border-white">
-            <span class="material-symbols-outlined text-3xl">
+                class="bg-primary text-white w-14 h-14 sm:w-16 sm:h-16 rounded-full shadow-2xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all duration-200 border-2 border-white">
+            <span class="material-symbols-outlined text-2xl sm:text-3xl">
                 support_agent
             </span>
         </button>
 
         <!-- Ventana del Chatbot Público -->
         <div id="chatbot-box"
-             class="hidden absolute bottom-20 right-0 w-96 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-outline-variant overflow-hidden flex flex-col"
-             style="height: 520px; max-height: calc(100vh - 120px);">
+             class="hidden fixed sm:absolute bottom-20 left-3 right-3 sm:left-auto sm:right-0 sm:w-96 w-auto sm:max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-outline-variant overflow-hidden flex flex-col"
+             style="height: 520px; max-height: calc(100dvh - 110px);">
 
             <!-- Encabezado con identidad de marca -->
             <div class="bg-primary text-white px-5 py-4 flex items-center justify-between shadow-sm">

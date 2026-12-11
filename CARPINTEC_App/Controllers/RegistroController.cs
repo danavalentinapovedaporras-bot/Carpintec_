@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+using CARPINTEC_App.Helpers;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using CARPINTEC_App.Data;
@@ -26,6 +26,7 @@ namespace CARPINTEC_App.Controllers
 
         // Registrar un nuevo cliente
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Registrar(Usuario usuario, string confirmarPassword)
         {
             try
@@ -35,9 +36,26 @@ namespace CARPINTEC_App.Controllers
                 usuario.Apellido = usuario.Apellido?.Trim() ?? "";
                 usuario.Correo = usuario.Correo?.Trim();
 
+                if (!ValidacionHelper.EsNombreOApellidoValido(usuario.Nombre))
+                {
+                    TempData["Error"] = "El nombre es obligatorio y solo puede contener letras y espacios.";
+                    return View("Index", usuario);
+                }
+
+                if (!ValidacionHelper.EsNombreOApellidoValido(usuario.Apellido))
+                {
+                    TempData["Error"] = "El apellido es obligatorio y solo puede contener letras y espacios.";
+                    return View("Index", usuario);
+                }
+
+                if (!ValidacionHelper.EsCorreoValido(usuario.Correo))
+                {
+                    TempData["Error"] = "Ingresa un correo electrónico válido.";
+                    return View("Index", usuario);
+                }
 
                 // Verificar correo repetido
-                if (!string.IsNullOrEmpty(usuario.Correo))
+                if (!string.IsNullOrWhiteSpace(usuario.Correo))
                 {
                     bool existeCorreo = _context.Usuarios
                         .Any(u => u.Correo != null &&
@@ -51,6 +69,18 @@ namespace CARPINTEC_App.Controllers
                 }
 
                 // Verificar contraseñas
+                if (string.IsNullOrWhiteSpace(usuario.Contraseña))
+                {
+                    TempData["Error"] = "La contraseña es obligatoria.";
+                    return View("Index", usuario);
+                }
+
+                if (string.IsNullOrWhiteSpace(confirmarPassword))
+                {
+                    TempData["Error"] = "Debes confirmar la contraseña.";
+                    return View("Index", usuario);
+                }
+
                 if (usuario.Contraseña != confirmarPassword)
                 {
                     TempData["Error"] = "Las contraseñas no coinciden.";
@@ -59,9 +89,7 @@ namespace CARPINTEC_App.Controllers
 
                
                 // Validar contraseña segura
-                string patron = @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&.#_-])[A-Za-z\d@$!%*?&.#_-]{8,}$";
-
-                if (!Regex.IsMatch(usuario.Contraseña, patron))
+                if (!ValidacionHelper.EsContrasenaSegura(usuario.Contraseña))
                 {
                     TempData["Error"] = "La contraseña debe tener mínimo 8 caracteres, una mayúscula, una minúscula, un número y un carácter especial.";
                     return View("Index", usuario);
@@ -137,9 +165,9 @@ namespace CARPINTEC_App.Controllers
 
                 return RedirectToAction("Index", "Login");
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                TempData["Error"] = "Error: " + ex.Message;
+                TempData["Error"] = "No fue posible crear la cuenta. Verifica los datos e inténtalo nuevamente.";
                 return View("Index", usuario);
             }
         }

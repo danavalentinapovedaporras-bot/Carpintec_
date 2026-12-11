@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = null;
 }
 <!DOCTYPE html>
@@ -172,7 +172,14 @@
         }
     </style>
 </head>
-<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col pt-20 pb-24 md:pb-0">
+@* ============================================================================
+   Archivo modificado: Views/PagosPendientes/Index.cshtml
+   Cambio responsive realizado: Agregado overflow-x-hidden al body y flex-wrap
+   gap-3 en cabeceras de tarjetas de factura para móviles estrechos.
+   Por qué fue necesario: Evitar choque entre el número de factura y badge.
+   Confirmación: Conserva intacta la estructura y enlaces del módulo.
+   ============================================================================ *@
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col pt-20 pb-24 md:pb-0 overflow-x-hidden">
     <!-- TopAppBar -->
     <header class="bg-primary text-on-primary font-title-md text-title-md shadow-sm border-b-4 border-primary-container fixed top-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-20">
         <div class="flex items-center gap-4">
@@ -222,7 +229,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-gutter mb-12">
             <!-- Invoice Card 1 -->
             <div class="bg-surface-container-lowest border border-outline-variant rounded-[20px] p-6 flex flex-col shadow-soft hover:shadow-lg transition-shadow duration-300">
-                <div class="flex justify-between items-start mb-6">
+                <div class="flex flex-wrap justify-between items-start gap-3 mb-6">
                     <div class="flex items-center gap-4">
                         <img alt="Armarios Empotrados"
                              class="w-16 h-16 object-cover rounded-lg border border-outline-variant"
@@ -257,7 +264,7 @@
             </div>
             <!-- Invoice Card 2 -->
             <div class="bg-surface-container-lowest border border-outline-variant rounded-[20px] p-6 flex flex-col shadow-soft hover:shadow-lg transition-shadow duration-300">
-                <div class="flex justify-between items-start mb-6">
+                <div class="flex flex-wrap justify-between items-start gap-3 mb-6">
                     <div class="flex items-center gap-4">
                         <img alt="Mesa de Comedor"
                              class="w-16 h-16 object-cover rounded-lg border border-outline-variant"
@@ -292,7 +299,7 @@
             </div>
             <!-- Invoice Card 3 -->
             <div class="bg-surface-container-lowest border border-outline-variant rounded-[20px] p-6 flex flex-col shadow-soft hover:shadow-lg transition-shadow duration-300">
-                <div class="flex justify-between items-start mb-6">
+                <div class="flex flex-wrap justify-between items-start gap-3 mb-6">
                     <div class="flex items-center gap-4">
                         <div class="w-16 h-16 bg-surface-container rounded-lg border border-outline-variant flex items-center justify-center text-on-surface-variant">
                             <span class="material-symbols-outlined text-3xl">door_open</span>

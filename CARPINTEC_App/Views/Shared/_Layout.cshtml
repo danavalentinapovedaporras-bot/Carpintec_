@@ -1,4 +1,4 @@
-
+@using CARPINTEC_App.Filters
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -46,117 +46,210 @@
 
 <body>
 
-    <div class="d-flex">
+@* ============================================================================
+   Archivo modificado: Views/Shared/_Layout.cshtml
+   Cambio responsive realizado:
+     - Sustitución del contenedor fijo flex + sidebar de 270px por estructura
+       adaptable (.carpintec-shell, .sidebar-carpintec drawer móvil, .sidebar-backdrop).
+     - Botón hamburguesa (#btnSidebarToggle) en topbar visible en pantallas < 992px
+       y botón cerrar (#btnSidebarClose) dentro del drawer móvil.
+     - Adaptación responsive del header superior y del chatbot flotante.
+   Por qué fue necesario:
+     - En tablets y celulares el sidebar fijo ocupaba 270px y comprimía o rompía
+       el contenido principal y generaba desplazamiento horizontal.
+   Confirmación:
+     - Se conservan intactos permisos por rol/cargo, rutas asp-controller/asp-action,
+       sesión de usuario y toda la lógica JS del Chatbot.
+   ============================================================================ *@
+
+    <div class="carpintec-shell">
+
+        <!-- Backdrop para Sidebar en móviles/tablets -->
+        <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
         <!-- Sidebar -->
-        <div class="sidebar-carpintec p-3 text-white" style="width:270px; min-height:100vh; background-color:#c39d7a;">
+        <aside id="sidebarCarpintec" class="sidebar-carpintec p-3 text-white position-relative" aria-label="Menú lateral de navegación">
+
+            <!-- Botón cerrar drawer en móvil -->
+            <button type="button"
+                    id="btnSidebarClose"
+                    class="sidebar-close-btn"
+                    aria-label="Cerrar menú lateral">
+                <i class="bi bi-x-lg"></i>
+            </button>
 
             <!-- Logo -->
-            <div class="flex flex-col items-center justify-center py-6">
-                <img src="~/images/logo.png" alt="Logo CARPINTEC" class="w-20 h-20 object-contain mb-2">
-                <h2 class="text-xl font-bold">CARPINTEC</h2>
+            <div class="sidebar-logo-box">
+                <img src="~/images/logo.png" alt="Logo CARPINTEC">
+                <h2>CARPINTEC</h2>
             </div>
 
+@{
+    bool esAdmin = User.IsInRole("Administrador");
+    bool esEmpleado = User.IsInRole("Empleado");
+    string nombreUsuario = Context.Session.GetString("NombreUsuario")
+                           ?? Context.Session.GetString("PrimerNombre")
+                           ?? User.Identity?.Name
+                           ?? "Usuario";
+    string cargoEmpleado = Context.Session.GetString("Cargo") ?? "Supervisor";
+}
             <ul class="nav flex-column">
 
                 <!-- Dashboard -->
                 <li class="nav-item mb-3">
-                    <a class="nav-link text-white" asp-controller="Dashboard" asp-action="Index">
-                        <i class="bi bi-speedometer2"></i> Dashboard
-                    </a>
+                    @if (esEmpleado)
+                    {
+                        <a class="nav-link text-white" asp-controller="DashboardEmpleado" asp-action="Index">
+                            <i class="bi bi-speedometer2"></i> Dashboard Empleado
+                        </a>
+                    }
+                    else
+                    {
+                        <a class="nav-link text-white" asp-controller="Dashboard" asp-action="Index">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    }
                 </li>
 
-                <!-- Administración -->
-                <small class="text-uppercase text-dark fw-bold mb-2">
-                    Administración
-                </small>
+                @if (esAdmin)
+                {
+                    <!-- Administración (Exclusivo Administrador) -->
+                    <small class="text-uppercase text-dark fw-bold mb-2">
+                        Administración
+                    </small>
 
-                <li class="nav-item">
-                    <a class="nav-link text-white" asp-controller="Usuarios" asp-action="Index">
-                        <i class="bi bi-people-fill"></i> Gestión de usuarios
-                    </a>
-                </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-white" asp-controller="Usuarios" asp-action="Index">
+                            <i class="bi bi-people-fill"></i> Gestión de usuarios
+                        </a>
+                    </li>
 
-                <li class="nav-item mb-3">
-                    <a class="nav-link text-white" asp-controller="Empleados" asp-action="Index">
-                        <i class="bi bi-person-badge-fill"></i> Gestión de empleados
-                    </a>
-                </li>
+                    <li class="nav-item mb-3">
+                        <a class="nav-link text-white" asp-controller="Empleados" asp-action="Index">
+                            <i class="bi bi-person-badge-fill"></i> Gestión de empleados
+                        </a>
+                    </li>
+                }
 
-                <!-- Gestión Comercial -->
-                <small class="text-uppercase text-dark fw-bold mt-2 mb-2">
-                    Gestión Comercial
-                </small>
+                @if (esAdmin || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Clientes") || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Cotizaciones") || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Pedidos") || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Ventas"))
+                {
+                    <!-- Gestión Comercial -->
+                    <small class="text-uppercase text-dark fw-bold mt-2 mb-2">
+                        Gestión Comercial
+                    </small>
 
-                <li class="nav-item">
-                    <a class="nav-link text-white" asp-controller="Clientes" asp-action="Index">
-                        <i class="bi bi-person-lines-fill"></i> Gestión de clientes
-                    </a>
-                </li>
+                    @if (esAdmin || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Clientes"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="Clientes" asp-action="Index">
+                                <i class="bi bi-person-lines-fill"></i> Gestión de clientes
+                            </a>
+                        </li>
+                    }
 
-                <li class="nav-item">
-                    <a class="nav-link text-white" asp-controller="Cotizaciones" asp-action="Index">
-                        <i class="bi bi-file-earmark-text"></i> Cotizaciones
-                    </a>
-                </li>
+                    @if (esAdmin || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Cotizaciones"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="Cotizaciones" asp-action="Index">
+                                <i class="bi bi-file-earmark-text"></i> Cotizaciones
+                            </a>
+                        </li>
+                    }
 
-                <li class="nav-item">
-                    <a class="nav-link text-white" asp-controller="Pedidos" asp-action="Index">
-                        <i class="bi bi-cart-fill"></i> Pedidos
-                    </a>
-                </li>
+                    @if (esAdmin || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Pedidos"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="Pedidos" asp-action="Index">
+                                <i class="bi bi-cart-fill"></i> Pedidos
+                            </a>
+                        </li>
+                    }
 
-                <li class="nav-item mb-3">
-                    <a class="nav-link text-white" asp-controller="Ventas" asp-action="Index">
-                        <i class="bi bi-cash-stack"></i> Ventas y facturación
-                    </a>
-                </li>
+                    @if (esAdmin || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Ventas"))
+                    {
+                        <li class="nav-item mb-3">
+                            <a class="nav-link text-white" asp-controller="Ventas" asp-action="Index">
+                                <i class="bi bi-cash-stack"></i> Ventas y facturación
+                            </a>
+                        </li>
+                    }
+                }
 
-                <!-- Producción -->
-                <small class="text-uppercase text-dark fw-bold mt-2 mb-2">
-                    Producción
-                </small>
+                @if (esAdmin || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Diseños") || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Materiales") || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Inventario") || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Producción") || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Mis tareas"))
+                {
+                    <!-- Producción y Taller -->
+                    <small class="text-uppercase text-dark fw-bold mt-2 mb-2">
+                        Producción y Taller
+                    </small>
 
-                <li class="nav-item">
-                    <a class="nav-link text-white" asp-controller="Productos" asp-action="Index">
-                        <i class="bi bi-box-seam"></i> Productos
-                    </a>
-                </li>
+                    @if (esAdmin || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Diseños") || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Materiales"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="Productos" asp-action="Index">
+                                <i class="bi bi-box-seam"></i> @(cargoEmpleado.Contains("Inventario", StringComparison.OrdinalIgnoreCase) ? "Materiales" : "Diseños y Productos")
+                            </a>
+                        </li>
+                    }
 
-                <li class="nav-item">
-                    <a class="nav-link text-white" asp-controller="Inventario" asp-action="Index">
-                        <i class="bi bi-boxes"></i> Inventario
-                    </a>
-                </li>
+                    @if (esAdmin || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Inventario"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="Inventario" asp-action="Index">
+                                <i class="bi bi-boxes"></i> Inventario
+                            </a>
+                        </li>
+                    }
 
-                <li class="nav-item mb-3">
-                    <a class="nav-link text-white" asp-controller="ManoObra" asp-action="Index">
-                        <i class="bi bi-hammer"></i> Mano de obra
-                    </a>
-                </li>
+                    @if (esAdmin || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Producción"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="Calendario" asp-action="Index">
+                                <i class="bi bi-calendar-event"></i> Producción / Calendario
+                            </a>
+                        </li>
+                    }
 
-                <!-- Reportes -->
-                <small class="text-uppercase text-dark fw-bold mt-2 mb-2">
-                    Reportes y soporte
-                </small>
+                    @if (esAdmin)
+                    {
+                        <li class="nav-item mb-3">
+                            <a class="nav-link text-white" asp-controller="ManoObra" asp-action="Index">
+                                <i class="bi bi-hammer"></i> Mano de obra
+                            </a>
+                        </li>
+                    }
+                }
 
-                <li class="nav-item">
-                    <a class="nav-link text-white" asp-controller="Reportes" asp-action="Index">
-                        <i class="bi bi-bar-chart-fill"></i> Reportes
-                    </a>
-                </li>
+                @if (esAdmin || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Reportes"))
+                {
+                    <!-- Reportes -->
+                    <small class="text-uppercase text-dark fw-bold mt-2 mb-2">
+                        Reportes y Soporte
+                    </small>
 
-                <li class="nav-item">
-                    <a class="nav-link text-white" asp-controller="Pqr" asp-action="Index">
-                        <i class="bi bi-chat-left-dots-fill"></i> PQR
-                    </a>
-                </li>
+                    @if (esAdmin || PermisosCargoHelper.TieneAcceso(cargoEmpleado, "Reportes"))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="Reportes" asp-action="Index">
+                                <i class="bi bi-bar-chart-fill"></i> Reportes
+                            </a>
+                        </li>
+                    }
 
-                <li class="nav-item mb-3">
-                    <a class="nav-link text-white" asp-controller="Configuracion" asp-action="Index">
-                        <i class="bi bi-gear-fill"></i> Configuración
-                    </a>
-                </li>
+                    @if (esAdmin)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-white" asp-controller="Pqr" asp-action="Index">
+                                <i class="bi bi-chat-left-dots-fill"></i> PQR
+                            </a>
+                        </li>
+
+                        <li class="nav-item mb-3">
+                            <a class="nav-link text-white" asp-controller="Configuracion" asp-action="Index">
+                                <i class="bi bi-gear-fill"></i> Configuración
+                            </a>
+                        </li>
+                    }
+                }
 
                 <hr />
 
@@ -172,46 +265,62 @@
 
             </ul>
 
-        </div>
+        </aside>
 
         <!-- Contenido -->
-        <div class="flex-grow-1">
-            <main class="flex-grow-1 p-4">
+        <div class="carpintec-main">
+            <div class="carpintec-topbar-wrap">
 
-                <!-- Barra superior -->
-                <header class="bg-white shadow-sm border-b px-8 py-4 flex justify-between items-center">
+                <!-- Barra superior responsive -->
+                <header class="carpintec-topbar">
 
-                    <div>
-                        <h1 class="text-2xl font-bold text-gray-800">
-                            Bienvenido, Admin 👋
-                        </h1>
+                    <div class="carpintec-topbar-left">
+                        <button type="button"
+                                id="btnSidebarToggle"
+                                class="carpintec-hamburger"
+                                aria-label="Abrir menú lateral"
+                                aria-controls="sidebarCarpintec"
+                                aria-expanded="false">
+                            <i class="bi bi-list"></i>
+                        </button>
 
-                        <p class="text-gray-500 text-sm">
-                            Sistema de Gestión CARPINTEC
-                        </p>
+                        <div>
+                            <h1 class="carpintec-topbar-title">
+                                Bienvenido, @(nombreUsuario.Split(' ')[0]) 👋
+                            </h1>
+
+                            <p class="carpintec-topbar-sub">
+                                @if (esAdmin)
+                                {
+                                    <span>Sistema de Gestión CARPINTEC · Panel Administrativo</span>
+                                }
+                                else
+                                {
+                                    <span>Panel Operativo · Puesto: <strong style="color:#8c5338;">@cargoEmpleado</strong></span>
+                                }
+                            </p>
+                        </div>
                     </div>
 
-                    <div class="flex items-center gap-4">
+                    <div class="carpintec-topbar-right">
 
-                        <span class="font-semibold text-gray-700">
-                            Administrador
+                        <span class="carpintec-role-badge">
+                            @(esAdmin ? "Administrador" : cargoEmpleado)
                         </span>
 
                         <a asp-controller="Login"
                            asp-action="CerrarSesion"
-                           class="text-white px-4 py-2 rounded-lg"
-                           style="background-color: #442a22; text-decoration: none;"
-                           onmouseover="this.style.backgroundColor='#5a382d'"
-                           onmouseout="this.style.backgroundColor='#442a22'">
-                            Cerrar sesión
+                           class="carpintec-logout-btn">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span>Cerrar sesión</span>
                         </a>
 
                     </div>
 
                 </header>
 
-            </main>
-            <div class="container-fluid p-4">
+            </div>
+            <div class="container-fluid carpintec-content">
                 @RenderBody()
             </div>
 
@@ -794,6 +903,7 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/validaciones.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 

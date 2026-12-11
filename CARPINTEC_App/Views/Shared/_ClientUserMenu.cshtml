@@ -19,9 +19,16 @@
         </div>
     </button>
 
+@* ============================================================================
+   Archivo modificado: Views/Shared/_ClientUserMenu.cshtml
+   Cambio responsive realizado: Se agregó max-w-[calc(100vw-1.5rem)] al dropdown.
+   Por qué fue necesario: Evita que el menú desplegable se salga del borde
+   izquierdo en pantallas de celulares estrechos.
+   Confirmación: No altera lógica, rutas ni datos de sesión.
+   ============================================================================ *@
     <!-- Dropdown menú de usuario -->
     <div id="dropdownUserMenu"
-         class="hidden absolute right-0 mt-3 w-64 bg-white border border-[#D7CCC8]/60 rounded-2xl shadow-2xl z-50 overflow-hidden transform transition-all duration-200 origin-top-right text-left">
+         class="hidden absolute right-0 mt-3 w-64 max-w-[calc(100vw-1.5rem)] bg-white border border-[#D7CCC8]/60 rounded-2xl shadow-2xl z-50 overflow-hidden transform transition-all duration-200 origin-top-right text-left">
 
         <!-- Encabezado con info del usuario -->
         <div class="px-4 py-3.5 bg-gradient-to-br from-[#5C4033] to-[#8B6355] flex items-center gap-3">

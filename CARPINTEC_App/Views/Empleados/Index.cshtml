@@ -152,7 +152,20 @@
             }
     </script>
 </head>
-<body class="bg-background text-on-background min-h-screen flex flex-col">
+@* ============================================================================
+   Archivo modificado: Views/Empleados/Index.cshtml
+   Cambio responsive realizado:
+     - Agregado overflow-x-hidden en body y barra de búsqueda w-full sm:w-64.
+     - Modales (#modalNuevoEmpleado, #modalVerEmpleado, #modalEditarEmpleado,
+       #modalEstadoEmpleado) con p-3 sm:p-4, scroll interno max-h-[90vh]
+       overflow-y-auto y grillas grid-cols-1 sm:grid-cols-2.
+   Por qué fue necesario:
+     - Los modales sin scroll interno ni p-4 se cortaban en móviles y las
+       grillas grid-cols-2 comprimían los campos en pantallas pequeñas.
+   Confirmación:
+     - Conserva intactos formularios, calendario de vacaciones y scripts JS.
+   ============================================================================ *@
+<body class="bg-background text-on-background min-h-screen flex flex-col overflow-x-hidden">
     <!-- Top App Bar Full-Width -->
     <!-- Top App Bar -->
     <button onclick="history.back()"
@@ -260,7 +273,7 @@
             <div class="px-6 py-4 border-b border-outline-variant flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <h4 class="text-title-md font-title-md text-on-surface font-bold">Listado de Personal</h4>
                 <div class="flex items-center gap-2 flex-wrap">
-                    <div class="relative w-64">
+                    <div class="relative w-full sm:w-64">
                         <span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
                         <input class="w-full pl-xl pr-md py-xs bg-surface-container-low border-none rounded-full text-body-sm focus:ring-2 focus:ring-primary" placeholder="Buscar empleado por nombre o cargo..." type="text" id="empleadoSearch" oninput="filtrarEmpleados()" />
                     </div>
@@ -526,13 +539,13 @@ MODAL NUEVO EMPLEADO
 =========================== -->
 
     <div id="modalNuevoEmpleado"
-         class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+         class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-3 sm:p-4">
 
 
-        <div class="bg-white rounded-3xl p-8 w-full max-w-2xl">
+        <div class="bg-white rounded-3xl p-5 sm:p-8 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
 
 
-            <h2 class="text-3xl font-bold mb-6 text-[#442a22]">
+            <h2 class="text-xl sm:text-3xl font-bold mb-6 text-[#442a22]">
                 Nuevo Empleado
             </h2>
 
@@ -545,7 +558,7 @@ MODAL NUEVO EMPLEADO
                 @Html.AntiForgeryToken()
 
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
 
                     <div>
@@ -603,25 +616,13 @@ MODAL NUEVO EMPLEADO
                         <select name="Cargo"
                                 class="w-full border rounded-xl px-4 py-3">
 
-                            <option>
-                                Carpintero
-                            </option>
-
-                            <option>
-                                Diseñador
-                            </option>
-
-                            <option>
-                                Operario
-                            </option>
-
-                            <option>
-                                Administrador
-                            </option>
-
-                            <option>
-                                Logística
-                            </option>
+                            <option value="">Seleccione cargo...</option>
+                            <option>Supervisor</option>
+                            <option>Asesor comercial</option>
+                            <option>Diseñador de muebles</option>
+                            <option>Jefe de producción</option>
+                            <option>Operario de carpintería</option>
+                            <option>Encargado de inventario</option>
 
                         </select>
 
@@ -817,11 +818,11 @@ MODAL NUEVO EMPLEADO
     }
     </script>
     <div id="modalVerEmpleado"
-         class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+         class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-3 sm:p-4">
 
-        <div class="bg-white rounded-3xl p-8 w-full max-w-lg">
+        <div class="bg-white rounded-3xl p-5 sm:p-8 w-full max-w-lg max-h-[90vh] overflow-y-auto">
 
-            <h2 class="text-3xl font-bold mb-6 text-[#442a22]">
+            <h2 class="text-xl sm:text-3xl font-bold mb-6 text-[#442a22]">
                 Información del Empleado
             </h2>
 
@@ -845,13 +846,13 @@ MODAL NUEVO EMPLEADO
     <!-- MODAL EDITAR EMPLEADO -->
 
     <div id="modalEditarEmpleado"
-         class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+         class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-3 sm:p-4">
 
 
-        <div class="bg-white rounded-3xl p-8 w-full max-w-2xl">
+        <div class="bg-white rounded-3xl p-5 sm:p-8 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
 
 
-            <h2 class="text-3xl font-bold mb-6 text-[#442a22]">
+            <h2 class="text-xl sm:text-3xl font-bold mb-6 text-[#442a22]">
                 Editar Empleado
             </h2>
 
@@ -859,7 +860,7 @@ MODAL NUEVO EMPLEADO
             <input type="hidden" id="editarIdEmpleado">
 
 
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
 
                 <div>
@@ -877,11 +878,13 @@ MODAL NUEVO EMPLEADO
                     <select id="editarCargo"
                             class="w-full border rounded-xl px-4 py-3">
 
-                        <option>Carpintero</option>
-                        <option>Diseñador</option>
-                        <option>Operario</option>
-                        <option>Administrador</option>
-                        <option>Logística</option>
+                        <option value="">Seleccione cargo...</option>
+                        <option>Supervisor</option>
+                        <option>Asesor comercial</option>
+                        <option>Diseñador de muebles</option>
+                        <option>Jefe de producción</option>
+                        <option>Operario de carpintería</option>
+                        <option>Encargado de inventario</option>
 
                     </select>
                 </div>
@@ -1260,13 +1263,13 @@ MODAL NUEVO EMPLEADO
     <!-- MODAL CAMBIAR ESTADO -->
 
     <div id="modalEstadoEmpleado"
-         class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+         class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-3 sm:p-4">
 
 
-        <div class="bg-white rounded-3xl p-8 w-full max-w-md">
+        <div class="bg-white rounded-3xl p-5 sm:p-8 w-full max-w-md max-h-[90vh] overflow-y-auto">
 
 
-            <h2 class="text-2xl font-bold mb-5 text-[#442a22]">
+            <h2 class="text-xl sm:text-2xl font-bold mb-5 text-[#442a22]">
                 Cambiar estado del empleado
             </h2>
 

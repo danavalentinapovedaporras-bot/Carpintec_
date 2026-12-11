@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = null;
 }
 <!DOCTYPE html>
@@ -148,22 +148,32 @@
             }
     </script>
 </head>
-<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen">
+@* ============================================================================
+   Archivo modificado: Views/Proveedores/Index.cshtml
+   Cambio responsive realizado:
+     - Agregado overflow-x-hidden al body, header con padding adaptable y logo/título
+       escalable en móvil para evitar colisión con botón Volver y avatar.
+   Por qué fue necesario:
+     - px-margin fijo y título grande centrado chocaban en pantallas de 320px-375px.
+   Confirmación:
+     - Conserva intactos enlaces, tabla y estructura del módulo Proveedores.
+   ============================================================================ *@
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen overflow-x-hidden">
     <!-- Top AppBar (Identity Anchor) -->
-    <header class="fixed top-0 w-full z-50 bg-surface-bright shadow-sm h-16 flex justify-between items-center px-margin">
+    <header class="fixed top-0 w-full z-50 bg-surface-bright shadow-sm h-16 flex justify-between items-center px-3 sm:px-margin">
         <div class="flex items-center gap-sm">
-            <div class="mb-4">
+            <div>
     <a href="#"
        onclick="history.back(); return false;"
        class="flex items-center gap-1 text-black hover:opacity-70 transition-opacity">
         <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-        <span class="font-semibold">Volver</span>
+        <span class="font-semibold text-sm sm:text-base">Volver</span>
     </a>
 </div>
         </div>
-        <div class="flex items-center gap-sm absolute left-1/2 -translate-x-1/2">
-            <img alt="Carpintec Logo" class="h-8 w-8 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsbOjGryZWlVuACWUg7BPplfOv8sOT-rwC-gN1IuGGU8RJzP7MuZ3UlWGueGesZnKtmdoD5ATsC-9c3_ozAu6QswAVG0WjR7wkyhjReLoU_js52IwCLDudmEW-dMQlEHm9RQ-BIgaDb3p6e4l_u1AjBN_Zuzf60MSz5t2URH3jEw5OBSqll2ggZdSxvtkFYRMjpxwsLtFHTFUo2q9S2ZkIvxeIGNXr1F0CrKinYs9t3rE2Ig89icpRiP6PP3G-EHHZeA">
-            <h1 class="font-headline-md text-headline-md text-primary tracking-tight">CARPINTEC</h1>
+        <div class="flex items-center gap-1.5 sm:gap-sm absolute left-1/2 -translate-x-1/2">
+            <img alt="Carpintec Logo" class="h-6 w-6 sm:h-8 sm:w-8 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAsbOjGryZWlVuACWUg7BPplfOv8sOT-rwC-gN1IuGGU8RJzP7MuZ3UlWGueGesZnKtmdoD5ATsC-9c3_ozAu6QswAVG0WjR7wkyhjReLoU_js52IwCLDudmEW-dMQlEHm9RQ-BIgaDb3p6e4l_u1AjBN_Zuzf60MSz5t2URH3jEw5OBSqll2ggZdSxvtkFYRMjpxwsLtFHTFUo2q9S2ZkIvxeIGNXr1F0CrKinYs9t3rE2Ig89icpRiP6PP3G-EHHZeA">
+            <h1 class="font-headline-md text-base sm:text-headline-md text-primary tracking-tight">CARPINTEC</h1>
         </div>
         <div class="flex items-center gap-md">
             <div class="hidden md:flex flex-col items-end">

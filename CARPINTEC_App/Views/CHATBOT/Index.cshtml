@@ -2,40 +2,51 @@
     ViewData["Title"] = "Chatbot";
 }
 
+@* ============================================================================
+   Archivo modificado: Views/CHATBOT/Index.cshtml
+   Cambio responsive realizado: Se adaptó la tarjeta con clases Bootstrap 5
+   responsives (card, container, form-control, btn, w-100 en móvil).
+   Por qué fue necesario: Esta vista hereda _Layout.cshtml que carga Bootstrap 5
+   y no Tailwind CSS; usar Bootstrap garantiza visibilidad correcta en móvil/desktop.
+   Confirmación: Conserva intacto el formulario POST a asp-action="Enviar".
+   ============================================================================ *@
 
-<div class="max-w-xl mx-auto mt-10 bg-white shadow rounded p-5">
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body p-3 p-sm-4">
+                    <h2 class="h4 fw-bold mb-4 text-dark">
+                        🤖 Asistente CARPINTEC
+                    </h2>
 
-    <h2 class="text-2xl font-bold mb-5">
-        🤖 Asistente CARPINTEC
-    </h2>
+                    @if (ViewBag.MensajeUsuario != null)
+                    {
+                        <div class="bg-light p-3 rounded mb-3 border">
+                            <strong>Tú:</strong>
+                            @ViewBag.MensajeUsuario
+                        </div>
 
+                        <div class="alert alert-info mb-3">
+                            <strong>CARPINTEC Bot:</strong>
+                            @ViewBag.RespuestaBot
+                        </div>
+                    }
 
-    @if (ViewBag.MensajeUsuario != null)
-    {
-        <div class="bg-gray-200 p-3 rounded mb-3">
-            <b>Tú:</b>
-            @ViewBag.MensajeUsuario
+                    <form asp-action="Enviar" method="post" class="mt-3">
+                        <div class="mb-3">
+                            <input name="mensaje"
+                                   class="form-control form-control-lg"
+                                   placeholder="Escribe tu pregunta..." />
+                        </div>
+
+                        <button class="btn text-white px-4 py-2 w-100 w-sm-auto"
+                                style="background-color: #442a22;">
+                            Enviar
+                        </button>
+                    </form>
+                </div>
+            </div>
         </div>
-
-
-        <div class="bg-blue-100 p-3 rounded">
-            <b>CARPINTEC Bot:</b>
-            @ViewBag.RespuestaBot
-        </div>
-    }
-
-
-    <form asp-action="Enviar" method="post" class="mt-5">
-
-        <input name="mensaje"
-               class="border p-2 w-full rounded"
-               placeholder="Escribe tu pregunta..." />
-
-
-        <button class="bg-blue-600 text-white px-4 py-2 rounded mt-3">
-            Enviar
-        </button>
-
-    </form>
-
+    </div>
 </div>

@@ -104,26 +104,38 @@
                 }
     </style>
 </head>
-<body class="font-body-md text-body-md pb-24">
+@* ============================================================================
+   Archivo modificado: Views/Configuracion/Index.cshtml
+   Cambio responsive realizado:
+     - Header superior adaptable en móvil (px-3 sm:px-6, gap-2, título truncado).
+     - Secciones y tarjetas con paddings adaptables y cabeceras apilables en móvil.
+     - Grilla IVA/Moneda en grid-cols-1 sm:grid-cols-2, botones w-full sm:w-auto
+       y modales con max-h-[90vh] overflow-y-auto.
+   Por qué fue necesario:
+     - Evitar colisión de elementos del header y botones en móviles pequeños.
+   Confirmación:
+     - Conserva intactos formularios, AntiForgeryToken, rutas y modales.
+   ============================================================================ *@
+<body class="font-body-md text-body-md pb-16 sm:pb-24 overflow-x-hidden">
     <!-- Header -->
-    <header class="w-full top-0 sticky z-40 bg-surface/90 backdrop-blur-md border-b border-outline-variant px-6 py-4">
-        <div class="max-w-4xl mx-auto flex items-center justify-between">
-            <a href="/Dashboard/Index" class="flex items-center gap-2 text-black font-bold hover:underline" title="Volver al Dashboard">
+    <header class="w-full top-0 sticky z-40 bg-surface/90 backdrop-blur-md border-b border-outline-variant px-3 sm:px-6 py-3 sm:py-4">
+        <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+            <a href="/Dashboard/Index" class="flex items-center gap-1 sm:gap-2 text-black font-bold hover:underline text-sm sm:text-base shrink-0" title="Volver al Dashboard">
                 <span class="material-symbols-outlined">arrow_back</span>
-                <span>Volver</span>
+                <span class="hidden xs:inline sm:inline">Volver</span>
             </a>
-            <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-2xl text-[#D2B48C]">settings</span>
-                <h1 class="font-bold text-xl text-black tracking-wider">CARPINTEC - AJUSTES</h1>
+            <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <span class="material-symbols-outlined text-xl sm:text-2xl text-[#D2B48C] shrink-0">settings</span>
+                <h1 class="font-bold text-sm sm:text-xl text-black tracking-wider truncate">CARPINTEC - AJUSTES</h1>
             </div>
-            <a href="/Login/CerrarSesion" class="text-sm font-bold text-red-600 hover:underline flex items-center gap-1">
+            <a href="/Login/CerrarSesion" class="text-xs sm:text-sm font-bold text-red-600 hover:underline flex items-center gap-1 shrink-0">
                 <span class="material-symbols-outlined text-base">logout</span>
-                Salir
+                <span class="hidden sm:inline">Salir</span>
             </a>
         </div>
     </header>
 
-    <main class="max-w-4xl mx-auto px-6 pt-8">
+    <main class="max-w-4xl mx-auto px-3 sm:px-6 pt-6 sm:pt-8">
         <!-- Notificaciones de Éxito o Error -->
         @if (TempData["Exito"] != null)
         {
@@ -160,13 +172,13 @@
 
             <!-- SECCIÓN 1: DATOS DE LA EMPRESA / TALLER (CONECTADA A LA BASE DE DATOS) -->
             <section class="artisanal-card overflow-hidden">
-                <div class="p-4 bg-surface-container-low/50 border-b border-outline-variant flex items-center justify-between">
+                <div class="p-4 bg-surface-container-low/50 border-b border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div class="flex items-center gap-3">
-                        <div class="p-2 bg-[#D2B48C] rounded-lg text-black">
+                        <div class="p-2 bg-[#D2B48C] rounded-lg text-black shrink-0">
                             <span class="material-symbols-outlined">storefront</span>
                         </div>
                         <div>
-                            <h3 class="font-bold text-lg text-black">Datos de la Empresa y Facturación</h3>
+                            <h3 class="font-bold text-base sm:text-lg text-black">Datos de la Empresa y Facturación</h3>
                             <p class="text-xs text-black/60 font-medium">Información oficial almacenada en la tabla Configuración de la base de datos.</p>
                         </div>
                     </div>
@@ -175,7 +187,7 @@
                     </span>
                 </div>
 
-                <form method="post" action="@Url.Action("GuardarEmpresa", "Configuracion")" class="p-6 space-y-4">
+                <form method="post" action="@Url.Action("GuardarEmpresa", "Configuracion")" class="p-4 sm:p-6 space-y-4">
                     @Html.AntiForgeryToken()
                     <input type="hidden" name="IdConfiguracion" value="@Model?.IdConfiguracion" />
 
@@ -215,7 +227,7 @@
                             <input type="text" name="SitioWeb" value="@Model?.SitioWeb"
                                    class="w-full px-3 py-2 bg-surface-container-low border border-outline-variant rounded-xl font-bold text-black focus:outline-none focus:border-[#D2B48C]" />
                         </div>
-                        <div class="grid grid-cols-2 gap-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-xs font-bold uppercase text-black mb-1">IVA (%) *</label>
                                 <input type="number" step="0.01" min="0" name="Iva" required value="@Model?.Iva"
@@ -233,7 +245,7 @@
                     </div>
 
                     <div class="flex justify-end pt-3 border-t border-outline-variant/30">
-                        <button type="submit" class="px-6 py-2.5 bg-[#D2B48C] text-black font-bold rounded-xl shadow hover:brightness-95 transition-all">
+                        <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-[#D2B48C] text-black font-bold rounded-xl shadow hover:brightness-95 transition-all">
                             Guardar Cambios de la Empresa
                         </button>
                     </div>

@@ -164,7 +164,21 @@
     </style>
     <!-- FIN: Estilos de tipografía Work Sans en negrita y corrección de colores azules a beige (#D2B48C) -->
 </head>
-<body class="font-body-md text-on-surface antialiased">
+@* ============================================================================
+   Archivo modificado: Views/Clientes/Index.cshtml
+   Cambio responsive realizado:
+     - Agregado overflow-x-hidden al body, paddings adaptables (p-3 sm:p-6),
+       barra de búsqueda adaptable (flex-wrap sm:flex-nowrap) y tamaño de
+       título responsive.
+     - Modales (#modalCliente, #modalVerCliente, #modalEditarCliente,
+       #modalEstadoCliente) con p-3 sm:p-4, scroll interno max-h-[90vh]
+       overflow-y-auto y grillas grid-cols-1 sm:grid-cols-2.
+   Por qué fue necesario:
+     - Evitar modales cortados o con 2 columnas comprimidas en celulares.
+   Confirmación:
+     - Conserva intactas rutas, AntiForgeryToken, tabla y funciones JS.
+   ============================================================================ *@
+<body class="font-body-md text-on-surface antialiased overflow-x-hidden">
     <!-- TopAppBar -->
     <button onclick="history.back()"
             class="flex items-center gap-2 text-[#442a22] hover:underline mb-4">
@@ -173,17 +187,17 @@
     </button>
 
     <!-- Main Content Canvas -->
-    <main class="pt-4 min-h-screen bg-background">
-        <div class="p-6 space-y-8 w-full">
+    <main class="pt-2 sm:pt-4 min-h-screen bg-background">
+        <div class="p-3 sm:p-6 space-y-6 sm:space-y-8 w-full">
             <!-- Page Header & Action -->
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <h2 class="text-headline-lg font-headline-lg text-black">Gestión de Clientes</h2>
-                    <p class="text-body-md font-body-md text-black/60">Administra la base de datos de clientes y su historial comercial.</p>
+                    <h2 class="text-2xl sm:text-headline-lg font-headline-lg text-black">Gestión de Clientes</h2>
+                    <p class="text-sm sm:text-body-md font-body-md text-black/60">Administra la base de datos de clientes y su historial comercial.</p>
                 </div>
                 <!-- INICIO: Botón Nuevo Cliente en beige (#D2B48C) -->
                 <button onclick="abrirModalCliente()"
-                        class="flex items-center gap-2 px-6 py-3 bg-[#D2B48C] text-black rounded-lg shadow-lg hover:shadow-xl transition-all active:scale-95 group"
+                        class="w-full md:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-[#D2B48C] text-black rounded-lg shadow-lg hover:shadow-xl transition-all active:scale-95 group"
                         style="background-color: #D2B48C;">
 
                     <span class="material-symbols-outlined text-[20px] font-bold">
@@ -265,7 +279,7 @@
                 <div class="px-card-padding py-4 border-b border-outline-variant flex flex-col md:flex-row justify-between items-center gap-4 bg-surface-bright">
                     <h3 class="text-title-md font-title-md text-black">Listado de Clientes</h3>
                     <!-- Barra de Búsqueda Conectada a la Base de Datos -->
-                    <form method="get" action="@Url.Action("Index", "Clientes")" class="flex items-center gap-2 w-full md:w-auto">
+                    <form method="get" action="@Url.Action("Index", "Clientes")" class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto">
                         <div class="relative w-full md:w-80">
                             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-black/50" data-icon="search">search</span>
                             <input name="search" value="@ViewBag.Search" class="w-full pl-10 pr-4 py-2 bg-white border border-outline-variant rounded-lg text-body-sm text-black font-bold focus:border-[#D2B48C] focus:ring-1 focus:ring-[#D2B48C] outline-none" placeholder="Buscar por nombre, documento, empresa..." type="text">
@@ -491,10 +505,10 @@
     <!-- MODAL NUEVO CLIENTE -->
 
     <div id="modalCliente"
-         class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+         class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4">
 
 
-        <div class="bg-white rounded-xl shadow-xl w-full max-w-3xl p-8">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-3xl p-5 sm:p-8 max-h-[90vh] overflow-y-auto">
 
 
             <div class="flex justify-between items-center mb-6">
@@ -789,10 +803,10 @@
     <!-- MODAL VER CLIENTE -->
 
     <div id="modalVerCliente"
-         class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+         class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4">
 
 
-        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl p-6">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
 
 
             <div class="flex justify-between items-center mb-5">
@@ -815,7 +829,7 @@
 
 
             <div id="datosCliente"
-                 class="grid grid-cols-2 gap-4 text-sm">
+                 class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-sm">
             </div>
 
 
@@ -898,10 +912,10 @@
     <!-- MODAL EDITAR CLIENTE -->
 
     <div id="modalEditarCliente"
-         class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+         class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4">
 
 
-        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl p-6">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-2xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
 
 
             <div class="flex justify-between items-center mb-5">
@@ -932,7 +946,7 @@
                 <input type="hidden" id="IdCliente" name="IdCliente">
 
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
 
                     <div>
@@ -1115,9 +1129,9 @@
     <!-- MODAL CAMBIAR ESTADO CLIENTE -->
 
     <div id="modalEstadoCliente"
-         class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+         class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4">
 
-        <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-md">
+        <div class="bg-white rounded-xl shadow-xl p-5 sm:p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
 
             <div class="flex justify-between items-center mb-5">
 

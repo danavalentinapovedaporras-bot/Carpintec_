@@ -1,41 +1,108 @@
 using CARPINTEC_App.Data;
 using CARPINTEC_App.Models;
 using CARPINTEC_App.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace CARPINTEC_App.Controllers
 {
+    [AllowAnonymous]
     public class LoginController : Controller
     {
         private readonly CarpintecContext _context;
         private readonly TokenService _tokenService;
+        private readonly SecurityGuardService _securityGuard;
 
         public LoginController(
             CarpintecContext context,
-            TokenService tokenService)
+            TokenService tokenService,
+            SecurityGuardService securityGuard)
         {
             _context = context;
             _tokenService = tokenService;
+            _securityGuard = securityGuard;
         }
 
         // =========================
         // Mostrar Login
         // =========================
+        [HttpGet]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Index()
         {
+            Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0";
+            Response.Headers["Pragma"] = "no-cache";
+            Response.Headers["Expires"] = "-1";
+
+            int? idUsuario = HttpContext.Session.GetInt32("IdUsuario");
+            string? rol = HttpContext.Session.GetString("Rol");
+            if (User.Identity?.IsAuthenticated == true && idUsuario.HasValue && idUsuario.Value > 0 && !string.IsNullOrWhiteSpace(rol))
+            {
+                return rol.Trim().ToLower() switch
+                {
+                    "cliente" => RedirectToAction("Index", "DashboardCliente"),
+                    "administrador" => RedirectToAction("Index", "Dashboard"),
+                    "empleado" => RedirectToAction("Index", "DashboardEmpleado"),
+                    _ => View()
+                };
+            }
+
             return View();
         }
 
         // =========================
-        // Cerrar sesión
+        // Cerrar sesión completo (destruye sesión, revoca JWT y limpia cookies)
         // =========================
+        [AcceptVerbs("GET", "POST")]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult CerrarSesion()
         {
+            try
+            {
+                // 1. Revocar token JWT actual para que no pueda reutilizarse aunque quede en caché
+                string? rawToken = Request.Cookies["tokenJwt"];
+                if (!string.IsNullOrWhiteSpace(rawToken))
+                {
+                    var handler = new JwtSecurityTokenHandler();
+                    if (handler.CanReadToken(rawToken))
+                    {
+                        var jwt = handler.ReadJwtToken(rawToken);
+                        string? jti = jwt.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Jti)?.Value;
+                        DateTimeOffset exp = jwt.ValidTo != DateTime.MinValue
+                            ? new DateTimeOffset(DateTime.SpecifyKind(jwt.ValidTo, DateTimeKind.Utc))
+                            : DateTimeOffset.UtcNow.AddHours(2);
+                        _securityGuard.RevokeToken(jti, exp);
+                    }
+                }
+            }
+            catch
+            {
+                // Continuar destruyendo la sesión incluso si el token estaba corrupto
+            }
+
+            // 2. Destruir todas las variables de sesión
             HttpContext.Session.Clear();
 
-            Response.Cookies.Delete("tokenJwt");
+            // 3. Eliminar cookie JWT y cookie de sesión con las mismas opciones/ruta
+            var jwtCookieOptions = new CookieOptions
+            {
+                Path = "/",
+                HttpOnly = true,
+                Secure = false,
+                SameSite = SameSiteMode.Strict
+            };
+            Response.Cookies.Delete("tokenJwt", jwtCookieOptions);
+            Response.Cookies.Delete(".AspNetCore.Session", new CookieOptions { Path = "/" });
 
+            // 4. Evitar almacenamiento en caché tras logout
+            Response.Headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0";
+            Response.Headers["Pragma"] = "no-cache";
+            Response.Headers["Expires"] = "-1";
+
+            TempData["Success"] = "Has cerrado sesión correctamente.";
             return RedirectToAction("Index", "Login");
         }
 
@@ -43,11 +110,15 @@ namespace CARPINTEC_App.Controllers
         // Iniciar sesión
         // =========================
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Ingresar(
             string username,
             string password,
             string rol)
         {
+            username = username?.Trim() ?? string.Empty;
+            rol = rol?.Trim() ?? string.Empty;
+
             // =========================
             // Validar campos
             // =========================
@@ -63,17 +134,19 @@ namespace CARPINTEC_App.Controllers
 
             try
             {
+                string usernameLower = username.ToLower();
+
                 // =========================
-                // Buscar usuario
+                // Buscar usuario (priorizar coincidencia exacta por correo)
                 // =========================
-                var usuario = _context.Usuarios.FirstOrDefault(u =>
-                    (
-                        (u.Correo != null &&
-                         u.Correo.ToLower() == username.ToLower())
+                var usuario = await _context.Usuarios
+                    .Where(u =>
+                        (u.Correo != null && u.Correo.ToLower() == usernameLower)
                         ||
-                        u.Nombre.ToLower() == username.ToLower()
+                        (u.Nombre != null && u.Nombre.ToLower() == usernameLower)
                     )
-                );
+                    .OrderByDescending(u => u.Correo != null && u.Correo.ToLower() == usernameLower)
+                    .FirstOrDefaultAsync();
 
                 // =========================
                 // Usuario inexistente
@@ -330,6 +403,7 @@ namespace CARPINTEC_App.Controllers
                     token,
                     new CookieOptions
                     {
+                        Path = "/",
                         HttpOnly = true,
 
                         // En desarrollo
@@ -374,6 +448,15 @@ namespace CARPINTEC_App.Controllers
                     usuario.Correo ?? ""
                 );
 
+                if (rolReal.Equals("Empleado", StringComparison.OrdinalIgnoreCase))
+                {
+                    var emp = await _context.Empleados.FirstOrDefaultAsync(e => e.IdUsuario == usuario.IdUsuario);
+                    if (emp != null && !string.IsNullOrWhiteSpace(emp.Cargo))
+                    {
+                        HttpContext.Session.SetString("Cargo", emp.Cargo.Trim());
+                    }
+                }
+
                 // =================================================
                 // Redireccionar según el rol REAL
                 // =================================================
@@ -398,7 +481,7 @@ namespace CARPINTEC_App.Controllers
 
                         return RedirectToAction(
                             "Index",
-                            "Dashboard"
+                            "DashboardEmpleado"
                         );
 
                     default:

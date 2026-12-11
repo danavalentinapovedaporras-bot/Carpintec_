@@ -1,4 +1,4 @@
-﻿@{
+@{
     Layout = null;
 }
 <!DOCTYPE html>
@@ -125,7 +125,14 @@
             }
     </style>
 </head>
-<body class="bg-background text-on-background font-body-md min-h-screen pb-24">
+@* ============================================================================
+   Archivo modificado: Views/ConfiguracionCliente/Index.cshtml
+   Cambio responsive realizado: Agregado overflow-x-hidden al body, ajuste de
+   padding en banner hero y gap-4 + shrink-0 en switches de notificaciones.
+   Por qué fue necesario: Evitar compresión de switches en celulares estrechos.
+   Confirmación: Conserva intacta la navegación y JS de notificaciones.
+   ============================================================================ *@
+<body class="bg-background text-on-background font-body-md min-h-screen pb-24 overflow-x-hidden">
     <!-- TopAppBar -->
     <header class="fixed top-0 w-full z-50 bg-primary dark:bg-primary-container text-on-primary dark:text-on-primary-container shadow-md border-b-4 border-secondary dark:border-secondary-container flex justify-between items-center px-margin-mobile h-16 md:px-margin-desktop">
         <div class="flex items-center gap-3">
@@ -145,7 +152,7 @@
         <!-- Hero Branding Section -->
         <div class="mb-12 relative h-48 md:h-64 rounded-xl overflow-hidden border-4 border-primary shadow-lg">
             <img alt="Carpintec Workshop" class="w-full h-full object-cover opacity-90" data-alt="A professional woodworking workshop with high-end machinery and artisanal tools arranged neatly. The lighting is warm and natural, illuminating fine wood dust in the air. Rich mahogany and oak textures dominate the frame, creating an atmosphere of craftsmanship and heritage. The overall aesthetic is clean, corporate yet deeply tactile and authentic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkuJyoI-x5geOmX-DcURIaKs_zwY714Whto8-zVV6mV8yN43IYWGYE_35RjRPHdBygHtAgNn9D2Paxp0u_qzxtNU4Xr7sXEf_-GgUFqRk7WPy1c18j4xmE564vm2sYP0_dOJomQMkuEKZLWm6VqB8Qxs75alC9eNJRbC8TCKWhJPqxlxmHx9AxkX1pcqocd__Uu8HKpYxqiw2mRKTbH6wfK5ENe0AcJWPXXwScNI_uuOW4HU-hQ_MxAHmnkpKxTgqbdbjoJcOWgGl5">
-            <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent flex flex-col justify-end p-8">
+            <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent flex flex-col justify-end p-5 sm:p-8">
                 <h1 class="text-on-primary font-headline-lg text-headline-lg-mobile md:text-headline-lg">Configuración</h1>
                 <p class="text-on-primary/90 font-body-md">Administra tu perfil y seguridad con la precisión de un maestro carpintero.</p>
             </div>
@@ -224,22 +231,22 @@
                         <h2 class="font-headline-lg text-headline-lg-mobile">Preferencias de Notificación</h2>
                     </div>
                     <div class="space-y-4">
-                        <div class="flex items-center justify-between py-3 border-b border-surface-variant">
+                        <div class="flex items-center justify-between gap-4 py-3 border-b border-surface-variant">
                             <div>
-                                <p class="font-title-md text-title-md text-on-surface">Notificaciones por Email</p>
-                                <p class="font-body-md text-on-surface-variant">Recibe estados de pedidos y facturas por correo.</p>
+                                <p class="font-title-md text-base sm:text-title-md text-on-surface">Notificaciones por Email</p>
+                                <p class="font-body-md text-sm sm:text-body-md text-on-surface-variant">Recibe estados de pedidos y facturas por correo.</p>
                             </div>
-                            <div class="relative inline-block w-12 mr-2 align-middle select-none">
+                            <div class="relative inline-block w-12 shrink-0 mr-2 align-middle select-none">
                                 <input checked="" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 border-outline-variant appearance-none cursor-pointer transition-transform duration-200 ease-in-out top-0 left-0" id="mail-toggle" name="toggle-mail" type="checkbox">
                                 <label class="toggle-label block overflow-hidden h-6 rounded-full bg-surface-dim cursor-pointer transition-colors duration-200 ease-in-out" for="mail-toggle"></label>
                             </div>
                         </div>
-                        <div class="flex items-center justify-between py-3 border-b border-surface-variant">
+                        <div class="flex items-center justify-between gap-4 py-3 border-b border-surface-variant">
                             <div>
-                                <p class="font-title-md text-title-md text-on-surface">Notificaciones Push</p>
-                                <p class="font-body-md text-on-surface-variant">Avisos instantáneos sobre el progreso de tus piezas.</p>
+                                <p class="font-title-md text-base sm:text-title-md text-on-surface">Notificaciones Push</p>
+                                <p class="font-body-md text-sm sm:text-body-md text-on-surface-variant">Avisos instantáneos sobre el progreso de tus piezas.</p>
                             </div>
-                            <div class="relative inline-block w-12 mr-2 align-middle select-none">
+                            <div class="relative inline-block w-12 shrink-0 mr-2 align-middle select-none">
                                 <input class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 border-outline-variant appearance-none cursor-pointer transition-transform duration-200 ease-in-out top-0 left-0" id="push-toggle" name="toggle-push" type="checkbox">
                                 <label class="toggle-label block overflow-hidden h-6 rounded-full bg-surface-dim cursor-pointer transition-colors duration-200 ease-in-out" for="push-toggle"></label>
                             </div>

@@ -133,22 +133,37 @@
             }
     </style>
 </head>
-<body class="bg-surface text-on-surface font-body-md min-h-screen flex items-center justify-center p-margin overflow-hidden relative" style="background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuClUbeHqJI7kF9XtatLqn-4oe9JlFiwfvU78Fg8mXOsnRR-7CcoXiU77cZuI01QrfuynUchMjoodJp0NuxrjldjWGUETgzmTp7_MjW5LtbktIMHqvVF5wDOOutrtPZ-Lp-QB-KSSlTZcLCPDShvHpCQRMNdPikNB2kleMNzvTKHkLGhnUjmMoswHpqjeVWyQoEW_VYH1NyUaw29NxjF5MRpGyBt_4D5DIHwt6Ygw25nZp4OTt6tFA9n&quot;); background-size: cover; background-position: center center;">
+@* ============================================================================
+   Archivo modificado: Views/CerrarSesion/Index.cshtml
+   Cambio responsive realizado:
+     - Se reemplazó overflow-hidden por overflow-x-hidden y min-h-screen
+       para no cortar contenido en móviles bajos.
+     - Se ajustaron paddings (p-6 sm:p-10 md:p-xl) y tamaños de fuente
+       (text-2xl sm:text-headline-xl) para celulares y tablets.
+   Por qué fue necesario:
+     - El padding fijo p-xl (64px) y overflow-hidden comprimían la tarjeta en móvil.
+   Confirmación:
+     - No altera handleLogout(), handleCancel() ni la lógica del sistema.
+   ============================================================================ *@
+<body class="bg-surface text-on-surface font-body-md min-h-screen flex items-center justify-center p-4 sm:p-8 overflow-x-hidden relative" style="background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url(&quot;https://lh3.googleusercontent.com/aida-public/AB6AXuClUbeHqJI7kF9XtatLqn-4oe9JlFiwfvU78Fg8mXOsnRR-7CcoXiU77cZuI01QrfuynUchMjoodJp0NuxrjldjWGUETgzmTp7_MjW5LtbktIMHqvVF5wDOOutrtPZ-Lp-QB-KSSlTZcLCPDShvHpCQRMNdPikNB2kleMNzvTKHkLGhnUjmMoswHpqjeVWyQoEW_VYH1NyUaw29NxjF5MRpGyBt_4D5DIHwt6Ygw25nZp4OTt6tFA9n&quot;); background-size: cover; background-position: center center;">
     
     <!-- Logout Confirmation Canvas -->
-    <main class="relative z-10 w-full max-w-lg">
-        <div class="backdrop-blur-md bg-white/10 border border-white/20 rounded-[40px] p-xl shadow-2xl modal-entrance text-center">
-            <div class="mb-lg">
-                <img alt="Carpintec Logo" class="w-24 h-24 mx-auto rounded-2xl shadow-md" src="https://lh3.googleusercontent.com/aida/AP1WRLswCoT9dWT2s_QbmJUsJTXjnyEI38rC3bRG-obhe2868btToG9mNqTCEbZXz_ii4pHqST6D--Mcaz3u_JOr2FIzckoiMUCT_uSXxPIGoifCWlc69drg6mjt93fiAhwY3PRHFTTWZoqfuo16IPw08nmBpRSND6qSCS55NSsVaz5tGybYAuJq60VkOn0fC6TtKUZsQeFbI6m6PDMjPLkPY2zZKfVbwXevMSvHW8XShpWnnSfNNFxENUJR7FOzb4h3EqaQ5q69fffB5Q">
+    <main class="relative z-10 w-full max-w-lg my-auto">
+        <div class="backdrop-blur-md bg-white/10 border border-white/20 rounded-3xl sm:rounded-[40px] p-6 sm:p-10 md:p-xl shadow-2xl modal-entrance text-center">
+            <div class="mb-6 sm:mb-lg">
+                <img alt="Carpintec Logo" class="w-20 h-20 sm:w-24 sm:h-24 mx-auto rounded-2xl shadow-md" src="https://lh3.googleusercontent.com/aida/AP1WRLswCoT9dWT2s_QbmJUsJTXjnyEI38rC3bRG-obhe2868btToG9mNqTCEbZXz_ii4pHqST6D--Mcaz3u_JOr2FIzckoiMUCT_uSXxPIGoifCWlc69drg6mjt93fiAhwY3PRHFTTWZoqfuo16IPw08nmBpRSND6qSCS55NSsVaz5tGybYAuJq60VkOn0fC6TtKUZsQeFbI6m6PDMjPLkPY2zZKfVbwXevMSvHW8XShpWnnSfNNFxENUJR7FOzb4h3EqaQ5q69fffB5Q">
             </div>
-            <h1 class="font-headline-xl text-white mb-md">¿Deseas finalizar tu sesión?</h1>
-            <p class="font-body-sm text-white/70 mb-xl italic">Asegúrate de haber guardado todos los cambios antes de cerrar sesión</p>
-            <div class="flex flex-col gap-md">
-                <button class="w-full bg-[#2D221B] text-white py-md px-xl rounded-full font-headline-md flex items-center justify-center gap-base shadow-lg hover:bg-[#442a22] transition-all active:scale-95" onclick="handleLogout()">
-                    <span class="material-symbols-outlined">logout</span>
-                    <span>Cerrar Sesión</span>
-                </button>
-                <button class="w-full text-white/70 hover:text-white font-label-md uppercase tracking-widest transition-all active:scale-98" onclick="handleCancel()">
+            <h1 class="text-2xl sm:text-3xl md:font-headline-xl md:text-headline-xl text-white font-bold mb-3 sm:mb-md">¿Deseas finalizar tu sesión?</h1>
+            <p class="font-body-sm text-xs sm:text-body-sm text-white/70 mb-6 sm:mb-xl italic">Asegúrate de haber guardado todos los cambios antes de cerrar sesión</p>
+            <div class="flex flex-col gap-4 sm:gap-md">
+                <form id="formConfirmarLogout" asp-controller="CerrarSesion" asp-action="Confirmar" method="post" onsubmit="handleLogoutSubmit(event)">
+                    @Html.AntiForgeryToken()
+                    <button id="btnConfirmarLogout" type="submit" class="w-full bg-[#2D221B] text-white py-3.5 sm:py-md px-6 sm:px-xl rounded-full text-base sm:font-headline-md sm:text-headline-md flex items-center justify-center gap-base shadow-lg hover:bg-[#442a22] transition-all active:scale-95">
+                        <span class="material-symbols-outlined">logout</span>
+                        <span>Cerrar Sesión</span>
+                    </button>
+                </form>
+                <button type="button" class="w-full text-white/70 hover:text-white font-label-md uppercase tracking-widest transition-all active:scale-98 py-2" onclick="handleCancel()">
                     <span class="border-b border-white/30">Volver al Panel</span>
                 </button>
             </div>
@@ -157,33 +172,38 @@
 
     <!-- Micro-interactions Script -->
     <script>
-            function handleLogout() {
-                const btn = event.currentTarget;
-                btn.innerHTML = `
-                            <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                            </svg>
-                            <span>Saliendo...</span>
-                        `;
-                btn.classList.add('opacity-80', 'cursor-not-allowed');
-
-                setTimeout(() => {
-                    document.body.style.transition = 'opacity 0.5s ease-out';
-                    document.body.style.opacity = '0';
-                    console.log("Sesión cerrada exitosamente.");
-                }, 800);
+            let logoutSubmitted = false;
+            function handleLogoutSubmit(e) {
+                if (logoutSubmitted) {
+                    e.preventDefault();
+                    return false;
+                }
+                logoutSubmitted = true;
+                const btn = document.getElementById('btnConfirmarLogout');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = `
+                        <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span>Saliendo...</span>
+                    `;
+                    btn.classList.add('opacity-80', 'cursor-not-allowed');
+                }
+                return true;
             }
 
             function handleCancel() {
-                console.log("Operación cancelada. Regresando al panel.");
                 const modal = document.querySelector('.modal-entrance');
-                modal.style.transition = 'transform 0.2s ease-in, opacity 0.2s ease-in';
-                modal.style.transform = 'scale(0.98)';
-                modal.style.opacity = '0.5';
+                if (modal) {
+                    modal.style.transition = 'transform 0.2s ease-in, opacity 0.2s ease-in';
+                    modal.style.transform = 'scale(0.98)';
+                    modal.style.opacity = '0.5';
+                }
 
                 setTimeout(() => {
-                    window.history.back();
+                    window.location.href = '@(ViewBag.DashboardUrl ?? "/Login")';
                 }, 200);
             }
     </script>

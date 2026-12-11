@@ -1,5 +1,7 @@
 using CARPINTEC_App.Data;
 using CARPINTEC_App.Models;
+using CARPINTEC_App.Filters;
+using CARPINTEC_App.Services;
 using ClosedXML.Excel;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -9,13 +11,16 @@ using Microsoft.AspNetCore.Authorization;
 namespace CARPINTEC_App.Controllers
 {
     [Authorize]
+    [PermisoCargo("Pedidos")]
     public class PedidosController : Controller
     {
         private readonly CarpintecContext _context;
+        private readonly SecurityGuardService _securityGuard;
 
-        public PedidosController(CarpintecContext context)
+        public PedidosController(CarpintecContext context, SecurityGuardService securityGuard)
         {
             _context = context;
+            _securityGuard = securityGuard;
         }
 
         // GET: PedidosController (Vista principal)
@@ -94,42 +99,127 @@ namespace CARPINTEC_App.Controllers
 
         // POST: PedidosController/GuardarPedido (Procesa el formulario del modal directamente)
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> GuardarPedido(Pedido pedido)
         {
-            // 1. Limpiamos las validaciones de navegación
             ModelState.Remove("IdClienteNavigation");
             ModelState.Remove("IdCotizacionNavigation");
             ModelState.Remove("DetallePedidos");
             ModelState.Remove("ManoObras");
             ModelState.Remove("Venta");
 
-            // Si tu base de datos exige un IdCotizacion y no lo estás pidiendo en el form, 
-            // le asignamos un valor por defecto que exista en tu tabla Cotizacion (ej: 1)
-            if (pedido.IdCotizacion == 0)
+            if (pedido == null || pedido.IdCliente <= 0)
             {
-                pedido.IdCotizacion = 1;
-            }
-
-            pedido.FechaRegistro = DateTime.Now;
-
-            // 2. Comprobamos si el modelo pasa las reglas de validación
-            if (ModelState.IsValid)
-            {
-                _context.Pedidos.Add(pedido);
-                await _context.SaveChangesAsync();
+                TempData["Error"] = "Debe seleccionar un cliente válido para registrar el pedido.";
                 return RedirectToAction(nameof(Index));
             }
 
-            // 3. SI HAY UN ERROR DE VALIDACIÓN: Imprimimos en la consola de Visual Studio 
-            // exactamente qué campo está fallando
-            foreach (var state in ModelState.Values)
+            pedido.CodigoPedido = pedido.CodigoPedido?.Trim() ?? "";
+            pedido.Producto = pedido.Producto?.Trim() ?? "";
+
+            if (string.IsNullOrWhiteSpace(pedido.CodigoPedido) || string.IsNullOrWhiteSpace(pedido.Producto))
             {
-                foreach (var error in state.Errors)
-                {
-                    System.Diagnostics.Debug.WriteLine("ERROR DE VALIDACIÓN: " + error.ErrorMessage);
-                }
+                TempData["Error"] = "El código del pedido y la descripción del producto son obligatorios.";
+                return RedirectToAction(nameof(Index));
             }
 
+            if (pedido.ValorTotal <= 0)
+            {
+                TempData["Error"] = "El valor total del pedido debe ser mayor a cero.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (pedido.FechaEntrega < pedido.FechaSolicitud)
+            {
+                TempData["Error"] = "La fecha de entrega no puede ser anterior a la fecha de solicitud.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            string lockKey = "pedido-nuevo-" + pedido.CodigoPedido.ToLower();
+            if (!_securityGuard.TryAcquireLock(lockKey, 20))
+            {
+                TempData["Error"] = "Este pedido ya se está procesando. Por favor espera.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            try
+            {
+                bool codigoExiste = await _context.Pedidos
+                    .AnyAsync(p => p.CodigoPedido.ToLower() == pedido.CodigoPedido.ToLower());
+
+                if (codigoExiste)
+                {
+                    TempData["Error"] = $"Ya existe un pedido con el código '{pedido.CodigoPedido}'. No se permiten pedidos duplicados.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                // Evitar doble registro idéntico reciente del mismo cliente/producto/valor
+                DateTime ventana = DateTime.Now.AddSeconds(-30);
+                bool pedidoRecienteIdentico = await _context.Pedidos.AnyAsync(p =>
+                    p.IdCliente == pedido.IdCliente &&
+                    p.Producto == pedido.Producto &&
+                    p.ValorTotal == pedido.ValorTotal &&
+                    p.FechaRegistro >= ventana);
+
+                if (pedidoRecienteIdentico)
+                {
+                    TempData["Error"] = "Ya registraste este mismo pedido hace unos segundos.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                if (pedido.IdCotizacion == 0)
+                {
+                    var primeraCot = await _context.Cotizaciones.Select(c => c.IdCotizacion).FirstOrDefaultAsync();
+                    pedido.IdCotizacion = primeraCot > 0 ? primeraCot : 1;
+                }
+
+                pedido.FechaRegistro = DateTime.Now;
+                if (string.IsNullOrWhiteSpace(pedido.Estado)) pedido.Estado = "Pendiente";
+
+                if (ModelState.IsValid)
+                {
+                    _context.Pedidos.Add(pedido);
+                    await _context.SaveChangesAsync();
+                    TempData["Exito"] = $"Pedido '{pedido.CodigoPedido}' registrado correctamente.";
+                    return RedirectToAction(nameof(Index));
+                }
+
+                TempData["Error"] = "Por favor revisa los datos ingresados en el pedido.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "No se pudo guardar el pedido: " + (ex.InnerException?.Message ?? ex.Message);
+                return RedirectToAction(nameof(Index));
+            }
+            finally
+            {
+                _securityGuard.ReleaseLock(lockKey);
+            }
+        }
+
+        // POST: Pedidos/CambiarEstado
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CambiarEstado(int id, string estado)
+        {
+            var estadosPermitidos = new[] { "Pendiente", "En Diseño", "Diseño", "Corte", "Ensamble", "Pintura", "En Producción", "En Preparación", "Completado", "Listo", "Entregado", "Cancelado" };
+            if (string.IsNullOrWhiteSpace(estado) || !estadosPermitidos.Contains(estado.Trim()))
+            {
+                TempData["Error"] = "El estado seleccionado no es válido.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var pedido = await _context.Pedidos.FindAsync(id);
+            if (pedido == null)
+            {
+                TempData["Error"] = "Pedido no encontrado.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            pedido.Estado = estado.Trim();
+            await _context.SaveChangesAsync();
+            TempData["Exito"] = $"Estado del pedido {pedido.CodigoPedido} actualizado a '{pedido.Estado}'.";
             return RedirectToAction(nameof(Index));
         }
         // GET: PedidosController/Details/5

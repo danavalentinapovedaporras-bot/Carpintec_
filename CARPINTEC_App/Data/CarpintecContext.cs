@@ -41,6 +41,8 @@ public partial class CarpintecContext : DbContext
 
     public virtual DbSet<ChatBot> ChatBots { get; set; }
 
+    public virtual DbSet<MensajeContacto> MensajesContacto { get; set; }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         if (!optionsBuilder.IsConfigured)
@@ -433,6 +435,12 @@ public partial class CarpintecContext : DbContext
         modelBuilder.Entity<Inventario>()
             .ToView("Vista_Inventario")
             .HasKey(i => i.IdInventario);
+
+        modelBuilder.Entity<MensajeContacto>(entity =>
+        {
+            entity.ToTable("MensajeContacto");
+            entity.HasKey(e => e.IdMensajeContacto);
+        });
 
         OnModelCreatingPartial(modelBuilder);
     }

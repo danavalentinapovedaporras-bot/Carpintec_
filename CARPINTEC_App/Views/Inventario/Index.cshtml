@@ -1,699 +1,1092 @@
 @model IEnumerable<CARPINTEC_App.Models.Inventario>
+@{
+    var categoriasDict = ViewBag.Categorias as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var categoriasDisp = ViewBag.CategoriasDisponibles as List<string> ?? new List<string>();
+    var productosBajos = ViewBag.ProductosBajos as List<CARPINTEC_App.Models.Inventario> ?? new List<CARPINTEC_App.Models.Inventario>();
+    var movimientos = ViewBag.HistorialMovimientos as List<CARPINTEC_App.Models.MovimientoInventario> ?? new List<CARPINTEC_App.Models.MovimientoInventario>();
+    var todosInv = ViewBag.TodosInventario as List<CARPINTEC_App.Models.Inventario> ?? new List<CARPINTEC_App.Models.Inventario>();
+    var productosLista = ViewBag.ProductosLista as List<CARPINTEC_App.Models.Producto> ?? new List<CARPINTEC_App.Models.Producto>();
+
+    int paginaActual = ViewBag.PaginaActual ?? 1;
+    int totalPaginas = ViewBag.TotalPaginas ?? 1;
+    int totalRegistros = ViewBag.TotalRegistros ?? (Model != null ? Model.Count() : 0);
+    int registrosPorPagina = ViewBag.RegistrosPorPagina ?? 8;
+
+    string catActual = ViewBag.CategoriaSeleccionada as string ?? "Todos";
+    string busquedaActual = ViewBag.Search as string ?? "";
+
+    int inicio = totalRegistros == 0 ? 0 : ((paginaActual - 1) * registrosPorPagina) + 1;
+    int fin = Math.Min(paginaActual * registrosPorPagina, totalRegistros);
+}
+
 <!DOCTYPE html>
-<html class="light" lang="es" style="">
+<html class="light" lang="es">
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
-    <title>Inventario - CARPINTEC</title>
+    <title>Inventario y Materiales - CARPINTEC</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
     <script id="tailwind-config">
-            tailwind.config = {
-                darkMode: "class",
-                theme: {
-                    extend: {
-                        "colors": {
-                            "secondary-container": "#e1e1c9",
-                            "on-secondary-fixed-variant": "#474836",
-                            "tertiary-container": "#334b49",
-                            "on-surface-variant": "#504441",
-                            "tertiary-fixed": "#cde8e5",
-                            "surface": "#fcf9f8",
-                            "outline-variant": "#d4c3be",
-                            "on-surface": "#1b1c1c",
-                            "surface-container-high": "#eae7e7",
-                            "error-container": "#ffdad6",
-                            "primary-container": "#5d4037",
-                            "primary-fixed": "#ffdbd0",
-                            "surface-container": "#f0eded",
-                            "error": "#ba1a1a",
-                            "on-error-container": "#93000a",
-                            "inverse-surface": "#303030",
-                            "on-tertiary-container": "#a0bab7",
-                            "surface-variant": "#e5e2e1",
-                            "secondary": "#5e604d",
-                            "surface-bright": "#fcf9f8",
-                            "surface-container-highest": "#e5e2e1",
-                            "primary": "#442a22",
-                            "on-secondary-fixed": "#1b1d0e",
-                            "on-tertiary-fixed": "#061f1e",
-                            "on-error": "#ffffff",
-                            "primary-fixed-dim": "#e7bdb1",
-                            "on-secondary-container": "#636451",
-                            "surface-tint": "#77574d",
-                            "tertiary": "#1c3433",
-                            "on-primary-fixed-variant": "#5d4037",
-                            "on-primary-container": "#d4ada1",
-                            "surface-container-lowest": "#ffffff",
-                            "surface-dim": "#dcd9d9",
-                            "outline": "#827470",
-                            "inverse-primary": "#e7bdb1",
-                            "background": "#fcf9f8",
-                            "inverse-on-surface": "#f3f0ef",
-                            "secondary-fixed": "#e4e4cc",
-                            "secondary-fixed-dim": "#c8c8b0",
-                            "on-secondary": "#ffffff",
-                            "tertiary-fixed-dim": "#b1ccc9",
-                            "on-tertiary": "#ffffff",
-                            "surface-container-low": "#f6f3f2",
-                            "on-primary-fixed": "#2c160e",
-                            "on-primary": "#ffffff",
-                            "on-background": "#1b1c1c",
-                            "on-tertiary-fixed-variant": "#334b49"
-                        },
-                        "borderRadius": {
-                            "DEFAULT": "0.25rem",
-                            "lg": "0.5rem",
-                            "xl": "0.75rem",
-                            "full": "9999px"
-                        },
-                        "spacing": {
-                            "md": "24px",
-                            "sm": "12px",
-                            "base": "8px",
-                            "lg": "40px",
-                            "gutter": "24px",
-                            "xl": "64px",
-                            "xs": "4px",
-                            "margin": "32px"
-                        },
-                        /* INICIO: Configuración Work Sans en Tailwind */
-                        "fontFamily": {
-                            "body-md": ["Work Sans", "sans-serif"],
-                            "headline-lg-mobile": ["Work Sans", "sans-serif"],
-                            "body-lg": ["Work Sans", "sans-serif"],
-                            "body-sm": ["Work Sans", "sans-serif"],
-                            "headline-xl": ["Work Sans", "sans-serif"],
-                            "headline-md": ["Work Sans", "sans-serif"],
-                            "headline-lg": ["Work Sans", "sans-serif"],
-                            "label-md": ["Work Sans", "sans-serif"]
-                        },
-                        /* FIN: Configuración Work Sans en Tailwind */
-                        "fontSize": {
-                            "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-                            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
-                            "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
-                            "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-                            "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-                            "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
-                            "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-                            "label-md": ["14px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }]
-                        }
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#442a22",
+                        "primary-container": "#5d4037",
+                        "secondary": "#5e604d",
+                        "secondary-container": "#e1e1c9",
+                        "surface": "#fcf9f8",
+                        "surface-container": "#f0eded",
+                        "surface-container-high": "#eae7e7",
+                        "surface-container-low": "#f6f3f2",
+                        "surface-container-lowest": "#ffffff",
+                        "outline": "#827470",
+                        "outline-variant": "#d4c3be",
+                        "error": "#ba1a1a",
+                        "error-container": "#ffdad6"
                     },
-                },
-            }
-    </script>
-    <!-- INICIO: Estilos de tipografía Work Sans en negrita y corrección de colores -->
-    <style>
-            @@import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800;900&display=swap');
-
-            button[onclick="history.back()"],
-            main,
-            main *:not(.material-symbols-outlined):not([class*="fa-"]):not(i),
-            #modalReposicion,
-            #modalReposicion *:not(.material-symbols-outlined):not([class*="fa-"]):not(i) {
-                font-family: 'Work Sans', sans-serif !important;
-                font-weight: 700 !important;
-            }
-
-            .material-symbols-outlined {
-                font-family: 'Material Symbols Outlined' !important;
-                font-weight: normal !important;
-                font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-                vertical-align: middle;
-            }
-
-            body {
-                font-family: 'Work Sans', sans-serif !important;
-                font-weight: 700 !important;
-                background-color: #fcf9f8;
-                color: #000000;
-            }
-
-            /* Corrección de azul de Bootstrap a beige (#D2B48C) y negro */
-            .bg-primary {
-                background-color: #D2B48C !important;
-            }
-
-            .text-primary {
-                color: #000000 !important;
-            }
-
-            .border-primary {
-                border-color: #D2B48C !important;
-            }
-
-            .glass-card {
-                background: rgba(255, 255, 255, 0.9);
-                backdrop-filter: blur(8px);
-                border: 1px solid rgba(245, 245, 220, 0.5);
-            }
-
-            .wood-shadow {
-                box-shadow: 0 4px 12px rgba(68, 42, 34, 0.08);
-            }
-
-            .zebra-row:nth-child(even) {
-                background-color: rgba(245, 245, 220, 0.3);
-            }
-
-            .swatch-glow {
-                transition: all 0.3s ease;
-            }
-
-                .swatch-glow:hover {
-                    transform: translateY(-2px);
-                    box-shadow: 0 8px 16px rgba(68, 42, 34, 0.12);
+                    fontFamily: {
+                        "sans": ["Work Sans", "sans-serif"]
+                    }
                 }
+            }
+        }
+    </script>
 
-            .sidebar-item-active {
-                background-color: rgba(255, 219, 208, 0.15);
-                color: #ffdbd0;
-                border-left: 4px solid #ffdbd0;
-            }
-    </style>
-    <!-- FIN: Estilos de tipografía Work Sans en negrita y corrección de colores -->
     <style>
-            body {
-                min-height: max(884px, 100dvh);
-            }
+        body {
+            font-family: 'Work Sans', sans-serif;
+            background-color: #fcf9f8;
+            color: #1b1c1c;
+        }
+
+        .wood-shadow {
+            box-shadow: 0 4px 16px rgba(68, 42, 34, 0.08);
+        }
+
+        .zebra-row:nth-child(even) {
+            background-color: rgba(245, 243, 238, 0.4);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F2E8DC;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C4AD9D;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8B5A2B;
+        }
     </style>
 </head>
-<body class="bg-surface selection:bg-primary-fixed selection:text-on-primary-fixed">
-    <!-- Sidebar Navigation Drawer -->
-    <button onclick="history.back()"
-            class="flex items-center gap-2 text-black font-bold hover:underline mb-4" style="color: #000000;">
-        <span class="material-symbols-outlined text-black">arrow_back</span>
-        Volver
-    </button>
+<body class="bg-surface p-4 md:p-8 min-h-screen">
 
-    <!-- Main Content Canvas -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+    <div class="max-w-7xl mx-auto space-y-6">
 
-        <!-- Tarjeta 1: Productos Totales -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-2">
-            <div class="flex items-center justify-between text-gray-500">
-                <span class="text-xs font-bold uppercase tracking-wider">Productos Totales</span>
-                <span class="material-symbols-outlined text-blue-600">inventory_2</span>
-            </div>
-            <h3 class="text-3xl font-bold text-gray-900">@ViewBag.TotalProductos</h3>
-            <p class="text-xs text-gray-400">Total en catálogo actual</p>
-        </div>
-
-        <!-- Tarjeta 2: Stock Bajo -->
-        <div class="bg-red-50/40 rounded-2xl shadow-sm border border-red-100 p-6 space-y-2">
-            <div class="flex items-center justify-between text-red-600">
-                <span class="text-xs font-bold uppercase tracking-wider">Stock Bajo</span>
-                <span class="material-symbols-outlined">warning</span>
-            </div>
-            <h3 class="text-3xl font-bold text-red-600">@ViewBag.TotalStockBajo</h3>
-            <p class="text-xs text-red-500 font-medium">Requieren atención inmediata</p>
-        </div>
-
-        <!-- Tarjeta 3: Valor Inventario -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-2">
-            <div class="flex items-center justify-between text-gray-500">
-                <span class="text-xs font-bold uppercase tracking-wider">Valor Inventario</span>
-                <span class="material-symbols-outlined text-blue-600">payments</span>
-            </div>
-            <h3 class="text-3xl font-bold text-gray-900">$@string.Format("{0:N0}", ViewBag.ValorInventario)</h3>
-            <p class="text-xs text-gray-400">Basado en precio de compra</p>
-        </div>
-
-        <!-- Tarjeta 4: Movimientos -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-2">
-            <div class="flex items-center justify-between text-gray-500">
-                <span class="text-xs font-bold uppercase tracking-wider">Movimientos</span>
-                <span class="material-symbols-outlined text-blue-600">swap_vert</span>
-            </div>
-            <h3 class="text-3xl font-bold text-gray-900">@ViewBag.TotalMovimientos</h3>
-            <p class="text-xs text-gray-400">Últimos 30 días</p>
-        </div>
-
-    </div>
-            <!-- Main Actions & Filters -->
-            <div class="flex flex-col sm:flex-row justify-between items-center gap-4">
-                <div class="flex bg-surface-container-high p-1 rounded-lg">
-                    <button class="px-6 py-2 rounded-md text-label-md font-label-md transition-all" style="background-color: rgb(210, 180, 140); color: rgb(0, 0, 0);">Madera</button>
-                    <button class="px-6 py-2 hover:bg-surface-container-highest text-on-surface-variant rounded-md text-label-md font-label-md transition-all">Herrajes</button>
-                    <button class="px-6 py-2 hover:bg-surface-container-highest text-on-surface-variant rounded-md text-label-md font-label-md transition-all">Herramientas</button>
-                    <button class="px-6 py-2 hover:bg-surface-container-highest text-on-surface-variant rounded-md text-label-md font-label-md transition-all">Químicos</button>
+        <!-- Notificaciones de Alerta (TempData) -->
+        @if (TempData["Exito"] != null)
+        {
+            <div id="alertaExito" class="p-4 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-sm font-bold flex items-center justify-between shadow-xs animate-fade-in">
+                <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-emerald-600 text-xl">check_circle</span>
+                    <span>@TempData["Exito"]</span>
                 </div>
-               
-                <!-- FIN: Botón Facturas PDF en color beige (#D2B48C) -->
+                <button type="button" onclick="document.getElementById('alertaExito').remove()" class="text-emerald-700 hover:text-emerald-950">
+                    <span class="material-symbols-outlined text-lg">close</span>
+                </button>
             </div>
-            <!-- Inventory List Table Card -->
-            <div class="bg-surface-container-lowest rounded-xl wood-shadow overflow-hidden border border-outline-variant/20">
-                <div class="p-6 border-b border-outline-variant/30 bg-surface-container-low/50 flex justify-between items-center">
-                    <h3 class="text-headline-md font-headline-md text-black font-bold" style="color: #000000;">Catálogo de Materiales</h3>
-                    <div class="flex gap-2">
-                        <span class="text-body-sm text-on-surface-variant">Filtro: Todo el stock</span>
-                        <span class="material-symbols-outlined text-on-surface-variant cursor-pointer">filter_list</span>
-                    </div>
-                </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left">
-                        <thead>
-                            <tr class="bg-surface-container text-on-surface-variant text-label-md border-b border-outline-variant/30">
-                                <th class="px-6 py-4 font-semibold">PRODUCTO</th>
-                                <th class="px-6 py-4 font-semibold">CATEGORÍA</th>
-                                <th class="px-6 py-4 font-semibold text-center">STOCK</th>
-                                <th class="px-6 py-4 font-semibold">UNIDAD</th>
-                                <th class="px-6 py-4 font-semibold">PRECIO UNIT.</th>
-                                <th class="px-6 py-4 font-semibold">ESTADO</th>
-                                <th class="px-6 py-4 font-semibold text-right">ACCIONES</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-outline-variant/20">
-                            <!-- Low Stock Alert Row -->
-                            <tbody>
-                                @foreach (var item in Model)
-                                {
-                                    // Lógica para alternar el estilo si el stock es bajo (ejemplo menor o igual a 15)
-                                    bool esStockBajo = item.StockActual <= 15;
-                                    string claseFila = esStockBajo ? "zebra-row hover:bg-surface-container-low transition-colors group bg-primary-fixed/10" : "zebra-row hover:bg-surface-container-low transition-colors group";
+        }
 
-                                    <tr class="@claseFila">
-                                        <td class="px-6 py-4">
-                                            <div class="flex items-center gap-4">
-                                                <div class="w-12 h-12 rounded-lg bg-surface-variant flex items-center justify-center overflow-hidden border border-outline-variant/30">
-                                                    @if (!string.IsNullOrEmpty(item.NombreProducto) && item.NombreProducto.Contains("Tornillo"))
+        @if (TempData["Error"] != null)
+        {
+            <div id="alertaError" class="p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 text-sm font-bold flex items-center justify-between shadow-xs animate-fade-in">
+                <div class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-rose-600 text-xl">error</span>
+                    <span>@TempData["Error"]</span>
+                </div>
+                <button type="button" onclick="document.getElementById('alertaError').remove()" class="text-rose-700 hover:text-rose-950">
+                    <span class="material-symbols-outlined text-lg">close</span>
+                </button>
+            </div>
+        }
+
+        <!-- Encabezado y Navegación Superior -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-outline-variant/30 shadow-xs">
+            <div>
+                <a href="/Dashboard" class="inline-flex items-center gap-1.5 text-xs font-bold text-black/70 hover:text-black mb-1 transition-colors">
+                    <span class="material-symbols-outlined text-base">arrow_back</span> Volver al Panel Principal
+                </a>
+                <h1 class="text-2xl md:text-3xl font-black text-black flex items-center gap-3">
+                    <span class="material-symbols-outlined text-primary text-3xl">inventory_2</span>
+                    Control de Inventario y Materiales
+                </h1>
+                <p class="text-xs md:text-sm text-gray-500 mt-1 font-medium">
+                    Administra existencias de maderas, herrajes, químicos y registra entradas/salidas en tiempo real.
+                </p>
+            </div>
+
+            <!-- Botones de Acción de Cabecera -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Botón Nuevo Material -->
+                <button type="button" onclick="abrirModalNuevo()" class="px-4 py-2.5 bg-[#D2B48C] hover:brightness-95 text-black font-bold rounded-xl text-xs md:text-sm shadow-xs flex items-center gap-1.5 transition-all cursor-pointer">
+                    <span class="material-symbols-outlined text-lg">add_box</span>
+                    <span>Nuevo Material</span>
+                </button>
+
+                <!-- Botón Exportar Excel -->
+                <a asp-action="ExportarExcel" class="px-4 py-2.5 bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 font-bold rounded-xl text-xs md:text-sm shadow-xs flex items-center gap-1.5 transition-all" title="Descargar reporte en formato Excel">
+                    <span class="material-symbols-outlined text-emerald-600 text-lg">download</span>
+                    <span>Exportar Excel</span>
+                </a>
+
+                <!-- Botón Solicitar Reposición -->
+                <button type="button" onclick="abrirModalReposicion()" class="px-4 py-2.5 bg-[#442a22] hover:bg-[#5d4037] text-white font-bold rounded-xl text-xs md:text-sm shadow-xs flex items-center gap-1.5 transition-all cursor-pointer">
+                    <span class="material-symbols-outlined text-amber-300 text-lg">local_shipping</span>
+                    <span>Solicitar Reposición</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4 Tarjetas Métricas Resumen (Bento Grid) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Tarjeta 1: Productos Totales -->
+            <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-5 space-y-2 hover:-translate-y-0.5 transition-transform">
+                <div class="flex items-center justify-between text-gray-500">
+                    <span class="text-xs font-bold uppercase tracking-wider text-gray-600">Materiales Totales</span>
+                    <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-xl">inventory_2</span>
+                    </span>
+                </div>
+                <h3 class="text-2xl md:text-3xl font-black text-gray-900">@ViewBag.TotalProductos</h3>
+                <p class="text-xs text-gray-400 font-medium">En catálogo general</p>
+            </div>
+
+            <!-- Tarjeta 2: Stock Crítico / Bajo -->
+            <div class="bg-red-50/50 rounded-2xl shadow-xs border border-red-200 p-5 space-y-2 hover:-translate-y-0.5 transition-transform">
+                <div class="flex items-center justify-between text-red-700">
+                    <span class="text-xs font-bold uppercase tracking-wider">Stock Bajo / Crítico</span>
+                    <span class="w-9 h-9 rounded-xl bg-red-100 text-red-700 flex items-center justify-center animate-pulse">
+                        <span class="material-symbols-outlined text-xl">warning</span>
+                    </span>
+                </div>
+                <h3 class="text-2xl md:text-3xl font-black text-red-600">@ViewBag.TotalStockBajo</h3>
+                <p class="text-xs text-red-600 font-medium">Existencias en nivel mínimo</p>
+            </div>
+
+            <!-- Tarjeta 3: Valor Inventario -->
+            <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-5 space-y-2 hover:-translate-y-0.5 transition-transform">
+                <div class="flex items-center justify-between text-gray-500">
+                    <span class="text-xs font-bold uppercase tracking-wider text-gray-600">Valor Total en Bodega</span>
+                    <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-xl">payments</span>
+                    </span>
+                </div>
+                <h3 class="text-2xl md:text-3xl font-black text-gray-900">$@string.Format("{0:N0}", ViewBag.ValorInventario)</h3>
+                <p class="text-xs text-gray-400 font-medium">Costo basado en precio de compra</p>
+            </div>
+
+            <!-- Tarjeta 4: Movimientos -->
+            <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-5 space-y-2 hover:-translate-y-0.5 transition-transform">
+                <div class="flex items-center justify-between text-gray-500">
+                    <span class="text-xs font-bold uppercase tracking-wider text-gray-600">Movimientos (30 días)</span>
+                    <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-xl">swap_vert</span>
+                    </span>
+                </div>
+                <h3 class="text-2xl md:text-3xl font-black text-gray-900">@ViewBag.TotalMovimientos</h3>
+                <p class="text-xs text-gray-400 font-medium">Entradas y salidas registradas</p>
+            </div>
+        </div>
+
+        <!-- Barra de Búsqueda y Filtros de Categorías -->
+        <div class="bg-white rounded-2xl border border-outline-variant/30 shadow-xs p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <!-- Categorías dinámicas -->
+            <div class="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
+                <a asp-action="Index" asp-route-categoria="Todos" asp-route-search="@busquedaActual"
+                   class="px-4 py-2 rounded-xl text-xs font-bold transition-all @(catActual == "Todos" ? "bg-[#D2B48C] text-black shadow-xs font-black" : "bg-gray-100 hover:bg-gray-200 text-gray-700")">
+                    Todos
+                </a>
+                <a asp-action="Index" asp-route-categoria="Madera" asp-route-search="@busquedaActual"
+                   class="px-4 py-2 rounded-xl text-xs font-bold transition-all @(catActual.Equals("Madera", StringComparison.OrdinalIgnoreCase) ? "bg-[#D2B48C] text-black shadow-xs font-black" : "bg-gray-100 hover:bg-gray-200 text-gray-700")">
+                    Madera
+                </a>
+                <a asp-action="Index" asp-route-categoria="Herrajes" asp-route-search="@busquedaActual"
+                   class="px-4 py-2 rounded-xl text-xs font-bold transition-all @(catActual.Equals("Herrajes", StringComparison.OrdinalIgnoreCase) ? "bg-[#D2B48C] text-black shadow-xs font-black" : "bg-gray-100 hover:bg-gray-200 text-gray-700")">
+                    Herrajes
+                </a>
+                <a asp-action="Index" asp-route-categoria="Herramientas" asp-route-search="@busquedaActual"
+                   class="px-4 py-2 rounded-xl text-xs font-bold transition-all @(catActual.Equals("Herramientas", StringComparison.OrdinalIgnoreCase) ? "bg-[#D2B48C] text-black shadow-xs font-black" : "bg-gray-100 hover:bg-gray-200 text-gray-700")">
+                    Herramientas
+                </a>
+                <a asp-action="Index" asp-route-categoria="Químicos" asp-route-search="@busquedaActual"
+                   class="px-4 py-2 rounded-xl text-xs font-bold transition-all @(catActual.Equals("Químicos", StringComparison.OrdinalIgnoreCase) || catActual.Equals("Quimicos", StringComparison.OrdinalIgnoreCase) ? "bg-[#D2B48C] text-black shadow-xs font-black" : "bg-gray-100 hover:bg-gray-200 text-gray-700")">
+                    Químicos
+                </a>
+            </div>
+
+            <!-- Formulario de Búsqueda -->
+            <form method="get" asp-action="Index" class="flex items-center gap-2 w-full md:w-80">
+                <input type="hidden" name="categoria" value="@catActual" />
+                <div class="relative flex-1">
+                    <span class="material-symbols-outlined absolute left-3 top-2.5 text-gray-400 text-lg">search</span>
+                    <input type="text" name="search" value="@busquedaActual" placeholder="Buscar por material, ubicación..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-gray-300 focus:outline-none focus:border-[#442a22] font-medium" />
+                </div>
+                <button type="submit" class="px-3.5 py-2 bg-[#442a22] hover:bg-[#5d4037] text-white text-xs font-bold rounded-xl transition-colors shrink-0">
+                    Buscar
+                </button>
+                @if (!string.IsNullOrEmpty(busquedaActual) || catActual != "Todos")
+                {
+                    <a asp-action="Index" class="p-2 text-gray-500 hover:text-black rounded-xl hover:bg-gray-100" title="Limpiar filtros">
+                        <span class="material-symbols-outlined text-lg">filter_alt_off</span>
+                    </a>
+                }
+            </form>
+        </div>
+
+        <!-- Tabla de Catálogo de Materiales -->
+        <div class="bg-white rounded-2xl wood-shadow overflow-hidden border border-outline-variant/30">
+            <div class="p-5 border-b border-gray-100 bg-[#FAF7F2]/60 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                        <span>Catálogo de Materiales en Stock</span>
+                        <span class="text-xs bg-gray-200 text-gray-800 font-bold px-2 py-0.5 rounded-full">@totalRegistros</span>
+                    </h2>
+                    <p class="text-xs text-gray-500 mt-0.5">Filtro aplicado: <span class="font-bold text-gray-700">@catActual</span> @(!string.IsNullOrEmpty(busquedaActual) ? $"· Búsqueda: \"{busquedaActual}\"" : "")</p>
+                </div>
+                <span class="text-xs text-gray-400 font-medium">Mostrando @inicio - @fin de @totalRegistros productos</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-surface-container/60 text-gray-700 text-xs uppercase tracking-wider border-b border-outline-variant/30">
+                            <th class="px-5 py-3.5 font-bold">Material / Producto</th>
+                            <th class="px-4 py-3.5 font-bold">Categoría</th>
+                            <th class="px-4 py-3.5 font-bold text-center">Stock</th>
+                            <th class="px-4 py-3.5 font-bold">Unidad</th>
+                            <th class="px-4 py-3.5 font-bold">Precio Unit.</th>
+                            <th class="px-4 py-3.5 font-bold">Valor Total</th>
+                            <th class="px-4 py-3.5 font-bold">Estado</th>
+                            <th class="px-5 py-3.5 font-bold text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-sm">
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                bool esStockBajo = item.StockActual <= 10 || (item.StockMinimo > 0 && item.StockActual <= item.StockMinimo);
+                                string catNombre = categoriasDict.ContainsKey(item.IdProducto) ? categoriasDict[item.IdProducto] : "General";
+                                decimal valorTotalFila = item.StockActual * item.PrecioCompra;
+                                string nombreLimpio = item.NombreProducto ?? ("Producto #" + item.IdProducto);
+
+                                <tr class="zebra-row hover:bg-amber-50/40 transition-colors">
+                                    <!-- Producto -->
+                                    <td class="px-5 py-4">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center shrink-0 border border-gray-200 text-gray-700">
+                                                @if (catNombre.Contains("Herraje", StringComparison.OrdinalIgnoreCase) || nombreLimpio.Contains("Tornillo", StringComparison.OrdinalIgnoreCase))
+                                                {
+                                                    <span class="material-symbols-outlined text-xl">hardware</span>
+                                                }
+                                                else if (catNombre.Contains("Madera", StringComparison.OrdinalIgnoreCase))
+                                                {
+                                                    <span class="material-symbols-outlined text-xl text-amber-800">forest</span>
+                                                }
+                                                else if (catNombre.Contains("Quím", StringComparison.OrdinalIgnoreCase) || catNombre.Contains("Quim", StringComparison.OrdinalIgnoreCase))
+                                                {
+                                                    <span class="material-symbols-outlined text-xl text-teal-700">format_paint</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="material-symbols-outlined text-xl">inventory_2</span>
+                                                }
+                                            </div>
+                                            <div>
+                                                <p class="font-bold text-gray-900 leading-tight">@nombreLimpio</p>
+                                                <div class="flex items-center gap-2 mt-0.5 text-xs text-gray-500">
+                                                    <span>Ref: #@item.IdInventario</span>
+                                                    @if (!string.IsNullOrEmpty(item.Ubicacion))
                                                     {
-                                                        <span class="material-symbols-outlined text-black text-3xl">build</span>
+                                                        <span>·</span>
+                                                        <span class="flex items-center gap-0.5">
+                                                            <span class="material-symbols-outlined text-[13px]">location_on</span>
+                                                            @item.Ubicacion
+                                                        </span>
                                                     }
-                                                    else
-                                                    {
-                                                        <span class="material-symbols-outlined text-black text-3xl">inventory_2</span>
-                                                    }
-                                                </div>
-                                                <div>
-                                                    <p class="text-body-md font-bold text-black" style="color: #000000;">@item.NombreProducto</p>
-                                                    <p class="text-body-sm text-on-surface-variant font-bold">Ref: @item.IdInventario</p>
                                                 </div>
                                             </div>
-                                        </td>
-                                        @{
-                                            var catDict = ViewBag.Categorias as Dictionary<int, string>;
-                                            string catNombre = (catDict != null && catDict.ContainsKey(item.IdProducto)) ? catDict[item.IdProducto] : "General";
-                                        }
-                                        <td class="px-6 py-4 text-body-sm font-bold">@catNombre</td>
-                                        <td class="px-6 py-4 text-center">
-                                            @if (esStockBajo)
-                                            {
-                                                <span class="px-3 py-1 rounded-full bg-error-container text-error text-label-md font-bold">@item.StockActual</span>
-                                            }
-                                            else
-                                            {
-                                                <span class="text-body-md font-bold text-black" style="color: #000000;">@item.StockActual</span>
-                                            }
-                                        </td>
-                                        <td class="px-6 py-4 text-body-sm font-bold">@item.UnidadMedida</td>
-                                        <td class="px-6 py-4 text-body-md font-bold text-black" style="color: #000000;">$@item.PrecioCompra.ToString("N0")</td>
-                                        <td class="px-6 py-4">
-                                            @if (esStockBajo)
-                                            {
-                                                <span class="flex items-center gap-1 text-error text-label-md font-bold uppercase tracking-wider">
-                                                    <span class="w-2 h-2 rounded-full bg-error animate-pulse"></span> Stock Bajo
-                                                </span>
-                                            }
-                                            else
-                                            {
-                                                <span class="flex items-center gap-1 text-tertiary text-label-md font-bold uppercase tracking-wider">
-                                                    <span class="w-2 h-2 rounded-full bg-tertiary"></span> Disponible
-                                                </span>
-                                            }
-                                        </td>
-                                        <td class="px-6 py-4 text-right">
-                                            <a asp-action="Edit" asp-route-id="@item.IdInventario" class="p-2 text-on-surface-variant hover:text-primary transition-colors inline-block" title="Editar"><span class="material-symbols-outlined">edit</span></a>
-                                            <form asp-action="Delete" asp-route-id="@item.IdInventario" method="post" class="inline-block" onsubmit="return confirm('¿Está seguro de eliminar este registro de inventario?');">
-                                                @Html.AntiForgeryToken()
-                                                <button type="submit" class="p-2 text-on-surface-variant hover:text-error transition-colors" title="Eliminar"><span class="material-symbols-outlined">delete</span></button>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                            <div class="p-6 border-t border-outline-variant/30 bg-surface-container-low/30 flex flex-col sm:flex-row items-center justify-between gap-4">
-                                @{
-                                    int paginaActual = ViewBag.PaginaActual ?? 1;
-                                    int totalPaginas = ViewBag.TotalPaginas ?? 1;
-                                    int totalRegistros = ViewBag.TotalRegistros ?? 0;
-                                    int registrosPorPagina = ViewBag.RegistrosPorPagina ?? 5;
+                                        </div>
+                                    </td>
 
-                                    int inicio = totalRegistros == 0 ? 0 : ((paginaActual - 1) * registrosPorPagina) + 1;
-                                    int fin = Math.Min(paginaActual * registrosPorPagina, totalRegistros);
-                                }
+                                    <!-- Categoría -->
+                                    <td class="px-4 py-4 text-xs font-semibold">
+                                        <span class="px-2.5 py-1 rounded-md bg-gray-100 text-gray-800 border border-gray-200">
+                                            @catNombre
+                                        </span>
+                                    </td>
 
-                                <!-- Texto de conteo dinámico -->
-                                <p class="text-body-sm text-on-surface-variant">
-                                    Mostrando @inicio - @fin de @totalRegistros productos
-                                </p>
-
-                                <!-- Botones de paginación funcionales -->
-                                <div class="flex gap-2 items-center">
-                                    @if (paginaActual > 1)
-                                    {
-                                        <a asp-action="Index" asp-route-pagina="@(paginaActual - 1)"
-                                           class="px-3 h-10 rounded-lg flex items-center justify-center border border-outline-variant/30 text-on-surface-variant hover:bg-primary hover:text-on-primary transition-all text-body-sm font-medium">
-                                            Anterior
-                                        </a>
-                                    }
-
-                                    @for (int i = 1; i <= totalPaginas; i++)
-                                    {
-                                        if (i == paginaActual)
+                                    <!-- Stock Actual -->
+                                    <td class="px-4 py-4 text-center">
+                                        @if (item.StockActual <= 0)
                                         {
-                                            <span class="w-10 h-10 rounded-lg flex items-center justify-center bg-[#D2B48C] text-black font-bold shadow-sm" style="background-color: #D2B48C; color: #000000;">
-                                                @i
+                                            <span class="px-2.5 py-1 rounded-full bg-red-100 text-red-800 text-xs font-black font-mono">
+                                                0 (Agotado)
+                                            </span>
+                                        }
+                                        else if (esStockBajo)
+                                        {
+                                            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black font-mono border border-amber-300">
+                                                @item.StockActual
                                             </span>
                                         }
                                         else
                                         {
-                                            <a asp-action="Index" asp-route-pagina="@i"
-                                               class="w-10 h-10 rounded-lg flex items-center justify-center border border-outline-variant/30 text-on-surface-variant hover:bg-primary hover:text-on-primary transition-all font-medium">
-                                                @i
-                                            </a>
-                                        }
-                                    }
-
-                                    @if (paginaActual < totalPaginas)
-                                    {
-                                        <a asp-action="Index" asp-route-pagina="@(paginaActual + 1)"
-                                           class="px-3 h-10 rounded-lg flex items-center justify-center border border-outline-variant/30 text-on-surface-variant hover:bg-primary hover:text-on-primary transition-all text-body-sm font-medium">
-                                            Siguiente
-                                        </a>
-                                    }
-                                </div>
-                            </div>
-                    </table>
-                    </div>
-                </div>
-            
-            <!-- Recent Stock History / Entries & Exits -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Columna Izquierda: Historial de Movimientos (Ocupa 2 espacios) -->
-                <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 space-y-4">
-                    <div class="flex items-center justify-between border-b border-gray-100 pb-4">
-                        <div>
-                            <h3 class="text-xl font-bold text-gray-900">Historial de Movimientos</h3>
-                            <p class="text-xs text-gray-500">Registro en Tiempo Real</p>
-                        </div>
-                        <div class="flex items-center gap-1.5 px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs font-semibold">
-                            <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                            LIVE
-                        </div>
-                    </div>
-
-                    <div class="space-y-3">
-                        @{
-                            var movimientos = ViewBag.HistorialMovimientos as List<CARPINTEC_App.Models.MovimientoInventario>;
-                        }
-                        @if (movimientos != null && movimientos.Any())
-                        {
-                            @foreach (var mov in movimientos)
-                            {
-                                <div class="flex items-center justify-between p-4 rounded-xl bg-gray-50/50 border border-gray-100">
-                                    <div class="flex items-center gap-3">
-                                        <div class="p-2 rounded-full @(mov.Tipo == "Entrada" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700")">
-                                            <span class="material-symbols-outlined text-base">
-                                                @(mov.Tipo == "Entrada" ? "arrow_downward" : "arrow_upward")
+                                            <span class="text-sm font-bold text-gray-900 font-mono">
+                                                @item.StockActual
                                             </span>
+                                        }
+                                    </td>
+
+                                    <!-- Unidad de Medida -->
+                                    <td class="px-4 py-4 text-xs text-gray-600 font-medium">
+                                        @item.UnidadMedida
+                                    </td>
+
+                                    <!-- Precio Unitario -->
+                                    <td class="px-4 py-4 text-xs font-bold text-gray-900 font-mono">
+                                        $@item.PrecioCompra.ToString("N0")
+                                    </td>
+
+                                    <!-- Valor Total en Bodega -->
+                                    <td class="px-4 py-4 text-xs font-black text-gray-900 font-mono">
+                                        $@valorTotalFila.ToString("N0")
+                                    </td>
+
+                                    <!-- Estado -->
+                                    <td class="px-4 py-4 whitespace-nowrap">
+                                        @if (item.StockActual <= 0 || item.Estado.Equals("Agotado", StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-800 border border-red-200">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span> Agotado
+                                            </span>
+                                        }
+                                        else if (esStockBajo)
+                                        {
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse"></span> Stock Bajo
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Disponible
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <!-- Acciones Funcionales -->
+                                    <td class="px-5 py-4 text-center whitespace-nowrap">
+                                        <div class="flex items-center justify-center gap-1.5">
+                                            <!-- Ajuste rápido de stock (+ / -) -->
+                                            <button type="button"
+                                                    onclick="abrirModalAjuste(@item.IdInventario, '@nombreLimpio.Replace("'", "\\'")', @item.StockActual, '@item.UnidadMedida')"
+                                                    class="p-1.5 rounded-lg border border-gray-300 hover:bg-[#D2B48C]/30 text-gray-700 hover:text-black transition-colors cursor-pointer"
+                                                    title="Ajustar existencias (+ Entrada / - Salida)">
+                                                <span class="material-symbols-outlined text-base">tune</span>
+                                            </button>
+
+                                            <!-- Editar Modal Rápido / Enlace -->
+                                            <button type="button"
+                                                    onclick="abrirModalEditarRapido(@item.IdInventario)"
+                                                    class="p-1.5 rounded-lg border border-gray-300 hover:bg-gray-100 text-gray-700 hover:text-black transition-colors cursor-pointer"
+                                                    title="Editar registro">
+                                                <span class="material-symbols-outlined text-base">edit</span>
+                                            </button>
+
+                                            <!-- Eliminar con confirmación -->
+                                            <form asp-action="Delete" asp-route-id="@item.IdInventario" method="post" class="inline-block" onsubmit="return confirm('¿Seguro que deseas eliminar a \'@nombreLimpio\' del inventario? Esta acción registrará la baja correspondiente.');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="p-1.5 rounded-lg border border-gray-300 hover:bg-red-50 text-gray-600 hover:text-red-700 transition-colors cursor-pointer" title="Eliminar registro">
+                                                    <span class="material-symbols-outlined text-base">delete</span>
+                                                </button>
+                                            </form>
                                         </div>
-                                        <div>
-                                            <h4 class="text-sm font-bold text-gray-800">@mov.Tipo: @mov.NombreProducto</h4>
-                                            <p class="text-xs text-gray-500">@mov.ReferenciaOProyecto</p>
-                                        </div>
-                                    </div>
-                                    <div class="text-right">
-                                        <span class="text-sm font-bold @(mov.Tipo == "Entrada" ? "text-green-600" : "text-red-600")">
-                                            @(mov.Tipo == "Entrada" ? "+" : "-")@mov.Cantidad @mov.UnidadMedida
-                                        </span>
-                                        <p class="text-xs text-gray-500">@mov.FechaMovimiento.ToString("dd MMM, hh:mm tt")</p>
-                                    </div>
-                                </div>
+                                    </td>
+                                </tr>
                             }
                         }
                         else
                         {
-                            <div class="p-6 text-center text-gray-400 text-sm italic bg-gray-50 rounded-xl border border-gray-100">
-                                No hay movimientos registrados recientemente.
-                            </div>
+                            <tr>
+                                <td colspan="8" class="py-12 px-4 text-center text-gray-500">
+                                    <div class="max-w-sm mx-auto space-y-3">
+                                        <span class="material-symbols-outlined text-4xl text-gray-400">inventory_2</span>
+                                        <p class="text-sm font-bold text-gray-800">No se encontraron materiales en este filtro</p>
+                                        <p class="text-xs text-gray-500">Prueba cambiando la categoría, limpiando el buscador o registra un nuevo material.</p>
+                                        <button type="button" onclick="abrirModalNuevo()" class="px-4 py-2 bg-[#D2B48C] text-black font-bold text-xs rounded-xl shadow-xs">
+                                            + Registrar Primer Material
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
                         }
-                    </div>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Paginación Fuera de la Tabla (Estructura HTML Correcta) -->
+            <div class="p-4 border-t border-gray-200 bg-[#FAF7F2]/50 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                <span class="text-gray-600 font-medium">
+                    Página <span class="font-bold text-gray-900">@paginaActual</span> de <span class="font-bold text-gray-900">@totalPaginas</span> (Total: @totalRegistros registros)
+                </span>
+
+                <div class="flex items-center gap-1.5">
+                    @if (paginaActual > 1)
+                    {
+                        <a asp-action="Index" asp-route-pagina="@(paginaActual - 1)" asp-route-categoria="@catActual" asp-route-search="@busquedaActual"
+                           class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 font-bold transition-colors">
+                            Anterior
+                        </a>
+                    }
+
+                    @for (int i = 1; i <= totalPaginas; i++)
+                    {
+                        if (i == paginaActual)
+                        {
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-[#D2B48C] text-black font-black shadow-xs">
+                                @i
+                            </span>
+                        }
+                        else if (i == 1 || i == totalPaginas || Math.Abs(i - paginaActual) <= 2)
+                        {
+                            <a asp-action="Index" asp-route-pagina="@i" asp-route-categoria="@catActual" asp-route-search="@busquedaActual"
+                               class="w-8 h-8 rounded-lg flex items-center justify-center border border-gray-300 bg-white hover:bg-gray-100 font-bold transition-colors">
+                                @i
+                            </a>
+                        }
+                    }
+
+                    @if (paginaActual < totalPaginas)
+                    {
+                        <a asp-action="Index" asp-route-pagina="@(paginaActual + 1)" asp-route-categoria="@catActual" asp-route-search="@busquedaActual"
+                           class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 font-bold transition-colors">
+                            Siguiente
+                        </a>
+                    }
                 </div>
+            </div>
         </div>
 
-                <!-- Columna Derecha: Stock Bajo (Ocupa 1 espacio) -->
-                <div class="lg:col-span-1 p-5 rounded-2xl bg-blue-600 text-white shadow-md space-y-4">
+        <!-- Sección Inferior: Historial de Movimientos y Stock Crítico -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Historial de Movimientos (2 Columnas) -->
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-xs border border-gray-200 p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                     <div>
-                        <h3 class="text-lg font-bold">Stock Bajo</h3>
-                        <p class="text-xs text-blue-100">Materiales con existencias críticas (1 a 10 unidades)</p>
+                        <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">history</span>
+                            Historial Reciente de Entradas y Salidas
+                        </h3>
+                        <p class="text-xs text-gray-500">Auditoría automática de movimientos físicos en taller</p>
                     </div>
-
-                    <div class="space-y-2">
-                        @{
-                            var productosBajos = ViewBag.ProductosBajos as List<CARPINTEC_App.Models.Inventario>;
-                        }
-                        @if (productosBajos != null && productosBajos.Any())
-                        {
-                            @foreach (var prod in productosBajos)
-                            {
-                                <div class="flex items-center justify-between p-3 rounded-xl bg-white/10 border border-white/15">
-                                    <div class="flex items-center gap-2">
-                                        <span class="material-symbols-outlined text-yellow-300 text-base">warning</span>
-                                        <div>
-                                            <h4 class="text-xs font-bold text-white">@prod.NombreProducto</h4>
-                                            <p class="text-[11px] text-blue-100">Quedan: @prod.StockActual Unidades</p>
-                                        </div>
-                                    </div>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-red-500/30 text-red-200 border border-red-400/30">BAJO</span>
-                                </div>
-                            }
-                        }
-                        else
-                        {
-                            <p class="text-xs italic text-blue-100 text-center py-2">No hay productos con stock crítico.</p>
-                        }
+                    <div class="flex items-center gap-1 px-2.5 py-0.5 bg-emerald-50 text-emerald-700 rounded-full text-xs font-bold border border-emerald-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>ACTIVO</span>
                     </div>
-
-
-                    <!-- Botón que activa la ventana emergente -->
-                    <button type="button" onclick="abrirModal()" class="mt-6 w-full py-3 rounded-lg bg-primary-fixed text-on-primary-fixed font-bold hover:bg-white transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm">
-                        <span class="material-symbols-outlined">add_shopping_cart</span>
-                        Solicitar Reposición
-                    </button>
-                    <!-- FIN: Botón Solicitar Reposición en tarjeta beige -->
                 </div>
-    
-    <!-- Bottom Navigation Bar (Mobile only) -->
-    <nav class="fixed bottom-0 w-full lg:hidden z-50 rounded-t-xl bg-surface dark:bg-surface-container-highest border-t border-outline-variant/30 shadow-[0_-4px_12px_rgba(68,42,34,0.08)]">
-        <div class="flex justify-around items-center h-16 pb-safe">
-            <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-variant/50 transition-all p-2 rounded-lg" href="#">
-                <span class="material-symbols-outlined">home</span>
-                <span class="text-label-md font-label-md">Home</span>
-            </a>
-            <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-variant/50 transition-all p-2 rounded-lg" href="#">
-                <span class="material-symbols-outlined">groups</span>
-                <span class="text-label-md font-label-md">Clientes</span>
-            </a>
-            <a class="flex flex-col items-center justify-center text-on-surface-variant bg-surface-container-high rounded-full px-4 py-1" href="#">
-                <span class="material-symbols-outlined text-black" style="font-variation-settings: &quot;FILL:&quot; 1;">add_circle</span>
-                <span class="text-label-md font-label-md font-bold text-black" style="color: #000000;">Cotizar</span>
-            </a>
-            <a class="flex flex-col items-center justify-center text-black font-bold" href="#" style="color: #000000;">
-                <span class="material-symbols-outlined text-black" style="font-variation-settings: &quot;FILL&quot; 1;">inventory_2</span>
-                <span class="text-label-md font-label-md text-black" style="color: #000000;">Inv.</span>
-            </a>
-            <a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-variant/50 transition-all p-2 rounded-lg" href="#">
-                <span class="material-symbols-outlined">more_horiz</span>
-                <span class="text-label-md font-label-md">Más</span>
-            </a>
-        </div>
-    </nav>
-            <!-- VENTANA EMERGENTE (MODAL) DE SOLICITUD DE REPOSICIÓN -->
-            <dialog id="modalReposicion" class="rounded-2xl p-0 shadow-2xl backdrop:bg-black/50 w-full max-w-xl border border-outline-variant/30">
-                <div class="bg-surface-container p-6 max-h-[90vh] overflow-y-auto">
-                    <!-- Cabecera del Modal -->
-                    <div class="flex justify-between items-center mb-4 border-b border-outline-variant/20 pb-3">
-                        <div>
-                            <h3 class="text-lg font-bold text-primary flex items-center gap-2">
-                                <span class="material-symbols-outlined text-error">local_shipping</span>
-                                Solicitar reposición de inventario
-                            </h3>
-                            <p class="text-xs text-on-surface-variant">Registra una solicitud para reabastecer un producto agotado o con existencias bajas.</p>
-                        </div>
-                        <button type="button" onclick="cerrarModal()" class="text-on-surface-variant hover:text-primary transition-colors">
-                            <span class="material-symbols-outlined">close</span>
-                        </button>
-                    </div>
 
-                    <!-- Formulario completo -->
-                    <form asp-controller="Inventario" asp-action="CrearReposicion" method="post" class="space-y-4">
+                <div class="space-y-2.5">
+                    @if (movimientos.Any())
+                    {
+                        foreach (var mov in movimientos)
+                        {
+                            bool esEntrada = mov.Tipo.Equals("Entrada", StringComparison.OrdinalIgnoreCase);
 
-                        <!-- 1. Producto -->
-                        <div>
-                            <label class="block text-sm font-medium text-on-surface-variant mb-1">Producto</label>
-                            <select name="ProductoId" id="selectProductoReposicion" class="w-full rounded-lg border border-outline-variant/40 p-2.5 bg-surface text-primary text-sm focus:outline-none focus:border-primary" required onchange="actualizarStockModal(this)">
-                                <option value="" data-stock="0" data-unidad="unidades">Seleccione el producto...</option>
-                                @{
-                                    var todosInv = ViewBag.TodosInventario as List<CARPINTEC_App.Models.Inventario>;
-                                }
-                                @if (todosInv != null)
-                                {
-                                    @foreach (var prod in todosInv)
-                                    {
-                                        <option value="@prod.IdProducto" data-stock="@prod.StockActual" data-unidad="@prod.UnidadMedida">@prod.NombreProducto (Stock actual: @prod.StockActual)</option>
-                                    }
-                                }
-                            </select>
-                        </div>
-
-                        <!-- 3. Stock actual (Informativo) -->
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-on-surface-variant mb-1">Stock Actual</label>
-                                <div id="stockActualInfo" class="p-2.5 rounded-lg bg-surface-variant/40 border border-outline-variant/30 text-sm text-primary font-semibold flex items-center gap-2">
-                                    <span class="w-2 h-2 rounded-full bg-error animate-pulse"></span> <span id="stockActualTexto">Seleccione un producto</span>
+                            <div class="flex items-center justify-between p-3.5 rounded-xl bg-gray-50/70 border border-gray-100 hover:bg-gray-50 transition-colors">
+                                <div class="flex items-center gap-3 min-w-0">
+                                    <div class="w-9 h-9 rounded-xl @(esEntrada ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800") flex items-center justify-center shrink-0">
+                                        <span class="material-symbols-outlined text-lg">
+                                            @(esEntrada ? "arrow_downward" : "arrow_upward")
+                                        </span>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <h4 class="text-xs md:text-sm font-bold text-gray-900 truncate">
+                                            <span class="@(esEntrada ? "text-emerald-700" : "text-rose-700")">[@mov.Tipo.ToUpper()]</span>
+                                            @mov.NombreProducto
+                                        </h4>
+                                        <p class="text-xs text-gray-500 truncate">@mov.ReferenciaOProyecto</p>
+                                    </div>
+                                </div>
+                                <div class="text-right shrink-0 pl-3">
+                                    <span class="text-xs md:text-sm font-black font-mono @(esEntrada ? "text-emerald-700" : "text-rose-700")">
+                                        @(esEntrada ? "+" : "-")@mov.Cantidad @mov.UnidadMedida
+                                    </span>
+                                    <p class="text-[11px] text-gray-400">@mov.FechaMovimiento.ToString("dd MMM, hh:mm tt")</p>
                                 </div>
                             </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="p-8 text-center text-gray-400 text-xs italic bg-gray-50 rounded-xl">
+                            Aún no hay movimientos registrados en el inventario.
+                        </div>
+                    }
+                </div>
+            </div>
 
-                            <!-- 4. Cantidad a solicitar y Unidad de medida -->
-                            <div>
-                                <label class="block text-sm font-medium text-on-surface-variant mb-1">Cantidad a Solicitar</label>
-                                <div class="flex gap-2">
-                                    <input type="number" name="Cantidad" placeholder="Ej. 50" min="1" class="w-full rounded-lg border border-outline-variant/40 p-2.5 bg-surface text-primary text-sm focus:outline-none focus:border-primary" required />
-                                    <span class="p-2.5 rounded-lg bg-surface-variant/20 border border-outline-variant/30 text-xs text-on-surface-variant flex items-center">
-                                        Unidades
+            <!-- Materiales con Stock Bajo (1 Columna) -->
+            <div class="lg:col-span-1 bg-gradient-to-br from-[#442a22] to-[#5d4037] text-white rounded-2xl shadow-xs p-6 space-y-4 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between border-b border-white/15 pb-3 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold flex items-center gap-1.5 text-white">
+                                <span class="material-symbols-outlined text-amber-300">warning</span>
+                                Alertas de Escasez
+                            </h3>
+                            <p class="text-xs text-white/70">Materiales que requieren reposición</p>
+                        </div>
+                        <span class="text-xs font-black px-2 py-0.5 rounded-full bg-red-500/80 text-white">
+                            @productosBajos.Count
+                        </span>
+                    </div>
+
+                    <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                        @if (productosBajos.Any())
+                        {
+                            foreach (var prod in productosBajos)
+                            {
+                                <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/10 border border-white/10 text-xs">
+                                    <div class="min-w-0 pr-2">
+                                        <h4 class="font-bold text-white truncate">@prod.NombreProducto</h4>
+                                        <p class="text-[11px] text-amber-200">Quedan: @prod.StockActual @prod.UnidadMedida</p>
+                                    </div>
+                                    <span class="text-[10px] font-black px-2 py-0.5 rounded bg-red-500/40 text-red-100 border border-red-300/30 shrink-0">
+                                        CRÍTICO
                                     </span>
                                 </div>
+                            }
+                        }
+                        else
+                        {
+                            <div class="p-6 text-center text-white/70 text-xs italic bg-white/5 rounded-xl">
+                                Todos los materiales cuentan con stock suficiente.
                             </div>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-4">
-                            <!-- 5. Motivo de la solicitud -->
-                            <div>
-                                <label class="block text-sm font-medium text-on-surface-variant mb-1">Motivo de la Solicitud</label>
-                                <select name="Motivo" class="w-full rounded-lg border border-outline-variant/40 p-2.5 bg-surface text-primary text-sm focus:outline-none focus:border-primary">
-                                    <option value="Agotado">Producto agotado</option>
-                                    <option value="StockBajo">Stock bajo</option>
-                                    <option value="PedidoCliente">Pedido de cliente</option>
-                                    <option value="AumentoProduccion">Aumento de producción</option>
-                                    <option value="Otro">Otro</option>
-                                </select>
-                            </div>
-
-                            <!-- 6. Prioridad -->
-                            <div>
-                                <label class="block text-sm font-medium text-on-surface-variant mb-1">Prioridad</label>
-                                <select name="Prioridad" class="w-full rounded-lg border border-outline-variant/40 p-2.5 bg-surface text-primary text-sm focus:outline-none focus:border-primary">
-                                    <option value="Alta">🔴 Alta</option>
-                                    <option value="Normal" selected>🟡 Normal</option>
-                                    <option value="Baja">🟢 Baja</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-4">
-                            <!-- 7. Proveedor sugerido -->
-                            <div>
-                                <label class="block text-sm font-medium text-on-surface-variant mb-1">Proveedor Sugerido (Opcional)</label>
-                                <select name="Proveedor" class="w-full rounded-lg border border-outline-variant/40 p-2.5 bg-surface text-primary text-sm focus:outline-none focus:border-primary">
-                                    <option value="">Seleccione proveedor...</option>
-                                    <option value="Maderas del Norte">Maderas del Norte S.A.</option>
-                                    <option value="Herrajes y Herramientas S.A.S">Herrajes y Herramientas S.A.S</option>
-                                    <option value="Químicos Industriales">Químicos Industriales</option>
-                                </select>
-                            </div>
-
-                            <!-- 8. Fecha requerida -->
-                            <div>
-                                <label class="block text-sm font-medium text-on-surface-variant mb-1">Fecha Requerida</label>
-                                <input type="date" name="FechaRequerida" class="w-full rounded-lg border border-outline-variant/40 p-2.5 bg-surface text-primary text-sm focus:outline-none focus:border-primary" />
-                            </div>
-                        </div>
-
-                        <!-- 9. Observaciones -->
-                        <div>
-                            <label class="block text-sm font-medium text-on-surface-variant mb-1">Observaciones / Notas</label>
-                            <textarea name="Observaciones" rows="2" placeholder="Ej. Se necesita este material para continuar con la fabricación de los pedidos pendientes..." class="w-full rounded-lg border border-outline-variant/40 p-2.5 bg-surface text-primary text-sm focus:outline-none focus:border-primary"></textarea>
-                        </div>
-
-                        <!-- Botones de Acción -->
-                        <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant/20">
-                            <button type="button" onclick="cerrarModal()" class="px-4 py-2 rounded-lg border border-outline-variant/40 text-on-surface-variant hover:bg-surface-container-high transition-colors text-sm font-medium">
-                                Cancelar
-                            </button>
-                            <!-- INICIO: Botón Enviar Solicitud en color beige (#D2B48C) con letra en negro -->
-                            <button type="submit" class="px-4 py-2 rounded-lg bg-[#D2B48C] hover:brightness-95 text-black font-bold transition-all text-sm shadow-sm" style="background-color: #D2B48C; color: #000000;">
-                                Enviar Solicitud
-                            </button>
-                            <!-- FIN: Botón Enviar Solicitud en color beige (#D2B48C) con letra en negro -->
-                        </div>
-                    </form>
+                        }
+                    </div>
                 </div>
-            </dialog>
 
-    <!-- Script para controlar la ventana -->
+                <button type="button" onclick="abrirModalReposicion()" class="w-full py-3 rounded-xl bg-[#D2B48C] hover:brightness-95 text-black font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer mt-4">
+                    <span class="material-symbols-outlined text-base">add_shopping_cart</span>
+                    <span>Generar Solicitud de Reposición</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 1: SOLICITAR REPOSICIÓN DE INVENTARIO                     -->
+    <!-- ============================================================== -->
+    @* ============================================================================
+   Archivo modificado: Views/Inventario/Index.cshtml
+   Cambio responsive realizado:
+     - Modales <dialog> con ancho máximo adaptable en móviles (w-[94vw]) y scroll
+       vertical interno (max-h-[90vh] overflow-y-auto).
+   Por qué fue necesario:
+     - Evitar que los diálogos toquen los bordes o se recorten en celulares bajos.
+   Confirmación:
+     - Conserva intactas todas las acciones de Inventario (ajustar stock, crear,
+       editar, reposición y exportar Excel).
+   ============================================================================ *@
+<dialog id="modalReposicion" class="rounded-2xl p-0 shadow-2xl backdrop:bg-black/50 w-[94vw] max-w-xl max-h-[90vh] overflow-y-auto border border-gray-200 text-left">
+        <div class="bg-white p-6 max-h-[90vh] overflow-y-auto text-gray-900 text-sm">
+            <!-- Cabecera -->
+            <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-xl">local_shipping</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-gray-900">Solicitar Reposición de Inventario</h3>
+                        <p class="text-xs text-gray-500">Emite una orden de compra o reabastecimiento para el taller.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="cerrarModalReposicion()" class="text-gray-400 hover:text-gray-800">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <!-- Formulario -->
+            <form asp-controller="Inventario" asp-action="CrearReposicion" method="post" class="space-y-4">
+                @Html.AntiForgeryToken()
+
+                <!-- Producto -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Material o Producto <span class="text-red-600">*</span></label>
+                    <select name="ProductoId" id="selectProductoReposicion" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-medium" required onchange="actualizarStockModal(this)">
+                        <option value="" data-stock="0" data-unidad="unidades">Seleccione el producto...</option>
+                        @if (todosInv.Any())
+                        {
+                            foreach (var prod in todosInv)
+                            {
+                                <option value="@prod.IdProducto" data-stock="@prod.StockActual" data-unidad="@prod.UnidadMedida">
+                                    @prod.NombreProducto (Stock actual: @prod.StockActual @prod.UnidadMedida)
+                                </option>
+                            }
+                        }
+                        else
+                        {
+                            foreach (var p in productosLista)
+                            {
+                                <option value="@p.IdProducto" data-stock="0" data-unidad="Unidades">
+                                    @p.Nombre
+                                </option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <!-- Stock actual y Cantidad a solicitar -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Stock Actual</label>
+                        <div id="stockActualInfo" class="p-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs text-gray-700 font-semibold flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                            <span id="stockActualTexto">Seleccione un producto</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Cantidad a Solicitar <span class="text-red-600">*</span></label>
+                        <input type="number" name="Cantidad" placeholder="Ej: 50" min="1" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-mono font-bold" required />
+                    </div>
+                </div>
+
+                <!-- Motivo y Prioridad -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Motivo</label>
+                        <select name="Motivo" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-medium">
+                            <option value="StockBajo">Stock Bajo / Crítico</option>
+                            <option value="Agotado">Producto Agotado</option>
+                            <option value="PedidoCliente">Orden de Pedido de Cliente</option>
+                            <option value="AumentoProduccion">Mayor Producción en Taller</option>
+                            <option value="Otro">Otro</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Prioridad</label>
+                        <select name="Prioridad" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-medium">
+                            <option value="Alta">🔴 Alta (Urgente taller)</option>
+                            <option value="Normal" selected>🟡 Normal (Reabastecimiento regular)</option>
+                            <option value="Baja">🟢 Baja (Preventivo)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Proveedor y Fecha Requerida -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Proveedor Sugerido</label>
+                        <select name="Proveedor" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-medium">
+                            <option value="">Seleccione proveedor...</option>
+                            <option value="Maderas del Norte">Maderas del Norte S.A.</option>
+                            <option value="Herrajes y Herramientas S.A.S">Herrajes y Herramientas S.A.S</option>
+                            <option value="Químicos Industriales">Químicos Industriales</option>
+                            <option value="Distribuidora Maderera Central">Distribuidora Maderera Central</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Fecha Requerida</label>
+                        <input type="date" name="FechaRequerida" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none" />
+                    </div>
+                </div>
+
+                <!-- Observaciones -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Observaciones / Notas</label>
+                    <textarea name="Observaciones" rows="2" placeholder="Detalle las especificaciones requeridas o proyecto al que va destinado..." class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none resize-none"></textarea>
+                </div>
+
+                <!-- Botones -->
+                <div class="flex justify-end gap-2.5 pt-3 border-t border-gray-100">
+                    <button type="button" onclick="cerrarModalReposicion()" class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 font-bold text-xs hover:bg-gray-50">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#D2B48C] hover:brightness-95 text-black font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer">
+                        <span class="material-symbols-outlined text-base">send</span>
+                        <span>Enviar Solicitud</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 2: AJUSTE RÁPIDO DE STOCK (+ ENTRADA / - SALIDA)         -->
+    <!-- ============================================================== -->
+    <dialog id="modalAjusteStock" class="rounded-2xl p-0 shadow-2xl backdrop:bg-black/50 w-[94vw] max-w-md max-h-[90vh] overflow-y-auto border border-gray-200 text-left">
+        <div class="bg-white p-6 text-gray-900 text-sm">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-xl">tune</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-gray-900">Ajuste Rápido de Stock</h3>
+                        <p class="text-xs text-gray-500" id="ajusteMaterialNombre">Material</p>
+                    </div>
+                </div>
+                <button type="button" onclick="cerrarModalAjuste()" class="text-gray-400 hover:text-gray-800">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <form asp-action="AjustarStock" method="post" class="space-y-4">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="idInventario" id="ajusteIdInventario" />
+
+                <!-- Resumen Stock Actual -->
+                <div class="p-3 bg-gray-50 rounded-xl border border-gray-200 flex justify-between items-center text-xs">
+                    <span class="text-gray-600 font-medium">Stock Actual en Bodega:</span>
+                    <span class="font-black text-gray-900 font-mono text-sm" id="ajusteStockActualDisplay">0</span>
+                </div>
+
+                <!-- Tipo de Movimiento -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">Tipo de Movimiento <span class="text-red-600">*</span></label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border-2 border-emerald-500 bg-emerald-50/50 cursor-pointer font-bold text-xs text-emerald-900">
+                            <input type="radio" name="tipo" value="Entrada" checked class="text-emerald-600 focus:ring-emerald-500" />
+                            <span>+ Entrada (Sumar)</span>
+                        </label>
+                        <label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-gray-300 hover:border-rose-400 p-2.5 cursor-pointer font-bold text-xs text-rose-900">
+                            <input type="radio" name="tipo" value="Salida" class="text-rose-600 focus:ring-rose-500" />
+                            <span>- Salida (Restar)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Cantidad -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Cantidad a Ajustar <span class="text-red-600">*</span></label>
+                    <div class="relative">
+                        <input type="number" name="cantidad" min="1" placeholder="Ej: 10" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs font-mono font-bold focus:ring-2 focus:ring-[#442a22] outline-none" required />
+                        <span class="absolute right-3 top-2.5 text-xs text-gray-400 font-semibold" id="ajusteUnidadLabel">uds</span>
+                    </div>
+                </div>
+
+                <!-- Motivo / Proyecto -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Motivo o Referencia</label>
+                    <input type="text" name="motivo" placeholder="Ej: Llegada de pedido proveedor, Consumo orden #045" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-medium" />
+                </div>
+
+                <!-- Botones -->
+                <div class="flex justify-end gap-2.5 pt-3 border-t border-gray-100">
+                    <button type="button" onclick="cerrarModalAjuste()" class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 font-bold text-xs hover:bg-gray-50">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#442a22] hover:bg-[#5d4037] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer">
+                        <span class="material-symbols-outlined text-base">save</span>
+                        <span>Aplicar Ajuste</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 3: REGISTRO DE NUEVO MATERIAL (RÁPIDO)                   -->
+    <!-- ============================================================== -->
+    <dialog id="modalNuevoMaterial" class="rounded-2xl p-0 shadow-2xl backdrop:bg-black/50 w-[94vw] max-w-xl max-h-[90vh] overflow-y-auto border border-gray-200 text-left">
+        <div class="bg-white p-6 max-h-[90vh] overflow-y-auto text-gray-900 text-sm">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-[#D2B48C]/40 text-black flex items-center justify-center font-bold">
+                        <span class="material-symbols-outlined text-xl">add_box</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-gray-900">Registrar Material en Inventario</h3>
+                        <p class="text-xs text-gray-500">Crea una ficha de control de stock para el taller.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="cerrarModalNuevo()" class="text-gray-400 hover:text-gray-800">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <form asp-action="Create" method="post" class="space-y-4">
+                @Html.AntiForgeryToken()
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Producto Base <span class="text-red-600">*</span></label>
+                    <select name="IdProducto" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-medium" required>
+                        <option value="">Seleccione el producto...</option>
+                        @foreach (var p in productosLista)
+                        {
+                            <option value="@p.IdProducto">@p.Nombre @(!string.IsNullOrEmpty(p.Categoria) ? $"({p.Categoria})" : "")</option>
+                        }
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Nombre Visible en Inventario (Opcional)</label>
+                    <input type="text" name="NombreProducto" placeholder="Ej: Tablón Cedro 2.50m (si se deja vacío, tomará el nombre del producto base)" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-medium" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Stock Inicial <span class="text-red-600">*</span></label>
+                        <input type="number" name="StockActual" min="0" value="10" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs font-mono font-bold focus:ring-2 focus:ring-[#442a22] outline-none" required />
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Stock Mínimo</label>
+                        <input type="number" name="StockMinimo" min="0" value="5" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs font-mono font-bold focus:ring-2 focus:ring-[#442a22] outline-none" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Unidad de Medida <span class="text-red-600">*</span></label>
+                        <select name="UnidadMedida" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-medium" required>
+                            <option value="Unidad">Unidad (ud)</option>
+                            <option value="Metro">Metro Lineal (m)</option>
+                            <option value="Metro Cuadrado">Metro Cuadrado (m²)</option>
+                            <option value="Litro">Litro (L)</option>
+                            <option value="Galón">Galón (gal)</option>
+                            <option value="Kilo">Kilogramo (kg)</option>
+                            <option value="Pliego">Pliego</option>
+                            <option value="Caja">Caja</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Precio Compra (Costo) <span class="text-red-600">*</span></label>
+                        <input type="number" step="0.01" min="0" name="PrecioCompra" value="0" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs font-mono font-bold focus:ring-2 focus:ring-[#442a22] outline-none" required />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Ubicación en Bodega</label>
+                        <input type="text" name="Ubicacion" value="Bodega Principal" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-medium" />
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Estado</label>
+                        <select name="Estado" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-medium">
+                            <option value="Disponible" selected>Disponible</option>
+                            <option value="Stock Bajo">Stock Bajo</option>
+                            <option value="Agotado">Agotado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-3 border-t border-gray-100">
+                    <button type="button" onclick="cerrarModalNuevo()" class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 font-bold text-xs hover:bg-gray-50">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#D2B48C] hover:brightness-95 text-black font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer">
+                        <span class="material-symbols-outlined text-base">add</span>
+                        <span>Guardar en Inventario</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- ============================================================== -->
+    <!-- MODAL 4: EDICIÓN RÁPIDA DE MATERIAL                            -->
+    <!-- ============================================================== -->
+    <dialog id="modalEditarRapido" class="rounded-2xl p-0 shadow-2xl backdrop:bg-black/50 w-[94vw] max-w-xl max-h-[90vh] overflow-y-auto border border-gray-200 text-left">
+        <div class="bg-white p-6 max-h-[90vh] overflow-y-auto text-gray-900 text-sm">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-[#442a22] text-white flex items-center justify-center font-bold">
+                        <span class="material-symbols-outlined text-xl">edit</span>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-gray-900">Editar Registro de Inventario</h3>
+                        <p class="text-xs text-gray-500" id="editModalSubtitulo">Actualiza existencias y costos</p>
+                    </div>
+                </div>
+                <button type="button" onclick="cerrarModalEditarRapido()" class="text-gray-400 hover:text-gray-800">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <form id="formEditarRapido" method="post" class="space-y-4">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="IdInventario" id="editIdInventario" />
+                <input type="hidden" name="id" id="editIdParam" />
+                <input type="hidden" name="IdProducto" id="editIdProducto" />
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Nombre del Material</label>
+                    <input type="text" name="NombreProducto" id="editNombreProducto" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-bold text-gray-900" required />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Stock Actual <span class="text-red-600">*</span></label>
+                        <input type="number" name="StockActual" id="editStockActual" min="0" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs font-mono font-bold focus:ring-2 focus:ring-[#442a22] outline-none" required />
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Stock Mínimo</label>
+                        <input type="number" name="StockMinimo" id="editStockMinimo" min="0" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs font-mono font-bold focus:ring-2 focus:ring-[#442a22] outline-none" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Unidad de Medida <span class="text-red-600">*</span></label>
+                        <select name="UnidadMedida" id="editUnidadMedida" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-medium" required>
+                            <option value="Unidad">Unidad (ud)</option>
+                            <option value="Metro">Metro Lineal (m)</option>
+                            <option value="Metro Cuadrado">Metro Cuadrado (m²)</option>
+                            <option value="Litro">Litro (L)</option>
+                            <option value="Galón">Galón (gal)</option>
+                            <option value="Kilo">Kilogramo (kg)</option>
+                            <option value="Pliego">Pliego</option>
+                            <option value="Caja">Caja</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Precio Compra ($) <span class="text-red-600">*</span></label>
+                        <input type="number" step="0.01" min="0" name="PrecioCompra" id="editPrecioCompra" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs font-mono font-bold focus:ring-2 focus:ring-[#442a22] outline-none" required />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Ubicación</label>
+                        <input type="text" name="Ubicacion" id="editUbicacion" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-medium" />
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">Estado</label>
+                        <select name="Estado" id="editEstado" class="w-full rounded-xl border border-gray-300 p-2.5 text-xs focus:ring-2 focus:ring-[#442a22] outline-none font-medium">
+                            <option value="Disponible">Disponible</option>
+                            <option value="Stock Bajo">Stock Bajo</option>
+                            <option value="Agotado">Agotado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-3 border-t border-gray-100">
+                    <button type="button" onclick="cerrarModalEditarRapido()" class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 font-bold text-xs hover:bg-gray-50">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#D2B48C] hover:brightness-95 text-black font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer">
+                        <span class="material-symbols-outlined text-base">save</span>
+                        <span>Actualizar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- SCRIPTS DE INTERACCIÓN -->
     <script>
-            const modal = document.getElementById('modalReposicion');
+        // Modal Reposición
+        const modalRepo = document.getElementById('modalReposicion');
+        function abrirModalReposicion() { modalRepo.showModal(); }
+        function cerrarModalReposicion() { modalRepo.close(); }
 
-            function abrirModal() {
-                modal.showModal();
+        // Modal Ajuste Rápido
+        const modalAjuste = document.getElementById('modalAjusteStock');
+        function abrirModalAjuste(id, nombre, stock, unidad) {
+            document.getElementById('ajusteIdInventario').value = id;
+            document.getElementById('ajusteMaterialNombre').innerText = nombre;
+            document.getElementById('ajusteStockActualDisplay').innerText = `${stock} ${unidad}`;
+            document.getElementById('ajusteUnidadLabel').innerText = unidad;
+            modalAjuste.showModal();
+        }
+        function cerrarModalAjuste() { modalAjuste.close(); }
+
+        // Modal Nuevo Material
+        const modalNuevo = document.getElementById('modalNuevoMaterial');
+        function abrirModalNuevo() { modalNuevo.showModal(); }
+        function cerrarModalNuevo() { modalNuevo.close(); }
+
+        // Modal Editar Rápido (Carga por AJAX)
+        const modalEdit = document.getElementById('modalEditarRapido');
+        async function abrirModalEditarRapido(id) {
+            try {
+                const res = await fetch('/Inventario/ObtenerInventario?id=' + id);
+                if (!res.ok) throw new Error("No se pudo obtener el registro");
+                const data = await res.json();
+
+                document.getElementById('editIdInventario').value = data.id;
+                document.getElementById('editIdParam').value = data.id;
+                document.getElementById('editIdProducto').value = data.idProducto;
+                document.getElementById('editNombreProducto').value = data.nombreProducto || '';
+                document.getElementById('editStockActual').value = data.stockActual;
+                document.getElementById('editStockMinimo').value = data.stockMinimo;
+                document.getElementById('editUnidadMedida').value = data.unidadMedida;
+                document.getElementById('editPrecioCompra').value = data.precioCompra;
+                document.getElementById('editUbicacion').value = data.ubicacion || '';
+                document.getElementById('editEstado').value = data.estado || 'Disponible';
+
+                document.getElementById('editModalSubtitulo').innerText = `Ref: #${data.id} · ${data.categoria}`;
+                document.getElementById('formEditarRapido').action = `/Inventario/Edit/${data.id}`;
+
+                modalEdit.showModal();
+            } catch (err) {
+                console.error(err);
+                // Fallback directo a la página de edición si falla AJAX
+                window.location.href = `/Inventario/Edit/${id}`;
             }
+        }
+        function cerrarModalEditarRapido() { modalEdit.close(); }
 
-            function cerrarModal() {
-                modal.close();
+        // Actualizar datos de stock en vivo al seleccionar producto en el modal de reposición
+        function actualizarStockModal(selectElem) {
+            var option = selectElem.options[selectElem.selectedIndex];
+            var stock = option.getAttribute('data-stock') || '0';
+            var unidad = option.getAttribute('data-unidad') || 'unidades';
+            var textoElem = document.getElementById('stockActualTexto');
+            var stockNum = parseInt(stock);
+
+            if (selectElem.value === '') {
+                textoElem.textContent = 'Seleccione un producto';
+            } else if (stockNum === 0) {
+                textoElem.textContent = '0 ' + unidad + ' (Agotado)';
+            } else if (stockNum <= 10) {
+                textoElem.textContent = stock + ' ' + unidad + ' (Stock Crítico)';
+            } else {
+                textoElem.textContent = stock + ' ' + unidad + ' (Disponible)';
             }
+        }
 
-            // Actualizar stock actual en el modal cuando se selecciona un producto
-            function actualizarStockModal(selectElem) {
-                var option = selectElem.options[selectElem.selectedIndex];
-                var stock = option.getAttribute('data-stock') || '0';
-                var unidad = option.getAttribute('data-unidad') || 'unidades';
-                var textoElem = document.getElementById('stockActualTexto');
-                var stockNum = parseInt(stock);
-
-                if (selectElem.value === '') {
-                    textoElem.textContent = 'Seleccione un producto';
-                } else if (stockNum === 0) {
-                    textoElem.textContent = '0 ' + unidad + ' (Agotado)';
-                } else if (stockNum <= 10) {
-                    textoElem.textContent = stock + ' ' + unidad + ' (Stock Bajo)';
-                } else {
-                    textoElem.textContent = stock + ' ' + unidad + ' (Disponible)';
-                }
-            }
-
-            // Simple micro-interaction for rows
-            document.querySelectorAll('.zebra-row').forEach(row => {
-                row.addEventListener('click', () => {
-                    row.classList.toggle('bg-primary-fixed/10');
-                });
+        // Auto-cerrar alertas temporales
+        setTimeout(function() {
+            var notifs = document.querySelectorAll('#alertaExito, #alertaError');
+            notifs.forEach(function(el) {
+                el.style.transition = 'opacity 0.5s';
+                el.style.opacity = '0';
+                setTimeout(function() { el.remove(); }, 500);
             });
-
-            // Auto-ocultar notificaciones después de 5 segundos
-            setTimeout(function() {
-                var notifs = document.querySelectorAll('[class*="bg-green-100"], [class*="bg-red-100"]');
-                notifs.forEach(function(el) {
-                    el.style.transition = 'opacity 0.5s';
-                    el.style.opacity = '0';
-                    setTimeout(function() { el.remove(); }, 500);
-                });
-            }, 5000);
+        }, 6000);
     </script>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-</body></html>
+</body>
+</html>

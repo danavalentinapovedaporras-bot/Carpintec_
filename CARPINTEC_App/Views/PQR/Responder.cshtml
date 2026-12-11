@@ -1,4 +1,4 @@
-﻿@model CARPINTEC_App.Models.Pqr
+@model CARPINTEC_App.Models.Pqr
 
 @{
     Layout = null;
@@ -37,6 +37,30 @@
 
             textarea {
                 min-height: 180px;
+            }
+
+            /* ============================================================================
+             * Archivo modificado: Views/PQR/Responder.cshtml
+             * Cambio responsive realizado: Media query móvil (<= 576px) para adaptar
+             * padding, tamaño del card-header y botones de acción al 100%.
+             * Por qué fue necesario: Optimizar vista de respuesta PQR en móviles.
+             * Confirmación: Conserva intacto el formulario Responder.
+             * ============================================================================ */
+            @@media (max-width: 576px) {
+                body {
+                    padding: 14px;
+                }
+                .card-header {
+                    font-size: 20px;
+                }
+                .text-end {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                }
+                .text-end .btn {
+                    width: 100%;
+                }
             }
     </style>
 </head>

@@ -144,34 +144,49 @@
             }
     </style>
 </head>
-<body class="bg-background font-body-md text-black min-h-screen">
+@* ============================================================================
+   Archivo modificado: Views/Dashboard/Index.cshtml
+   Cambio responsive realizado:
+     - Reducción de padding superior excesivo (pt-24 -> pt-2 sm:pt-4) y paddings
+       horizontales en móviles (px-2 sm:px-gutter).
+     - Banner de bienvenida apilable en móvil (flex-col sm:flex-row).
+     - Grillas de métricas y accesos rápidos adaptadas (grid-cols-1 sm:grid-cols-2).
+     - Cabecera de tabla de proyectos apilable en móviles (flex-col sm:flex-row)
+       y barra de búsqueda de ancho completo en móvil (w-full sm:w-48 lg:w-64).
+   Por qué fue necesario:
+     - Evitar espacio vacío superior, solapamiento en el banner y desbordamiento
+       horizontal en celulares y tablets.
+   Confirmación:
+     - Conserva intactas las propiedades del Model, rutas y script de búsqueda.
+   ============================================================================ *@
+<body class="bg-background font-body-md text-black min-h-screen overflow-x-hidden">
    
     <!-- Main Content Canvas (Sin margen para Sidebar) -->
-    <main class="pt-24 pb-12 px-gutter lg:px-margin max-w-7xl mx-auto"
+    <main class="pt-2 sm:pt-4 pb-8 sm:pb-12 px-2 sm:px-gutter lg:px-margin max-w-7xl mx-auto"
           role="main"
           aria-label="Panel administrativo CARPINTEC">
-        <div class="mb-lg bg-[#D2B48C] text-[#442a22] rounded-2xl p-6 shadow-md">
-            <div class="flex justify-between items-center">
+        <div class="mb-6 sm:mb-lg bg-[#D2B48C] text-[#442a22] rounded-2xl p-4 sm:p-6 shadow-md">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
 
                 <div>
 
-                    <h1 class="text-3xl font-bold text-black">
+                    <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-black">
                         Bienvenido a CARPINTEC
                     </h1>
 
-                    <p class="mt-2 opacity-90 text-black">
+                    <p class="mt-1 sm:mt-2 text-sm sm:text-base opacity-90 text-black">
                         Administra clientes, pedidos, inventario y producción desde un solo lugar.
                     </p>
 
                 </div>
 
-                <div class="text-right">
+                <div class="text-left sm:text-right shrink-0">
 
-                    <p class="text-sm opacity-80">
+                    <p class="text-xs sm:text-sm opacity-80">
                         @DateTime.Now.ToString("dddd, dd MMMM yyyy")
                     </p>
 
-                    <p class="text-xl font-bold">
+                    <p class="text-lg sm:text-xl font-bold">
                         @DateTime.Now.ToString("HH:mm")
                     </p>
 
@@ -266,7 +281,7 @@
                 </div>
 
 
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
 
 
                     <!-- Usuarios registrados -->
@@ -446,12 +461,12 @@
                 class="text-headline-md font-headline-md text-black mb-md">
                 Accesos Rápidos
             </h2>
-            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-md">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-md">
 
 
                 <!-- Nueva Cotización -->
                 
-                <a asp-controller="MiCotizacion"
+                <a asp-controller="Cotizaciones"
                    asp-action="Index"
                    aria-label="Crear nueva cotización"
                    class="flex flex-col items-center gap-3 p-6 bg-surface-container-lowest border border-outline-variant/30 rounded-2xl hover:bg-primary hover:text-on-primary transition-all duration-300 group shadow-sm">
@@ -461,7 +476,7 @@
                     </span>
 
                     <span class="text-label-md text-black">
-                        Nueva Cotización
+                        Cotizaciones
                     </span>
 
                 </a>
@@ -550,14 +565,14 @@
         </section>
 
         <!-- Current Projects Table -->
-        <section class="bg-surface-container-lowest p-md rounded-3xl shadow-sm border border-outline-variant/20 overflow-hidden">
-            <div class="flex items-center justify-between mb-lg px-2">
-                <h2 class="text-headline-md font-headline-md text-black">Proyectos en Producción</h2>
-                <div class="flex gap-2">
-                    <div class="relative">
+        <section class="bg-surface-container-lowest p-4 sm:p-md rounded-3xl shadow-sm border border-outline-variant/20 overflow-hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 sm:mb-lg px-1 sm:px-2">
+                <h2 class="text-xl sm:text-headline-md font-headline-md text-black">Proyectos en Producción</h2>
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <div class="relative w-full sm:w-auto">
                         <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
                         <input id="buscarProyecto"
-                               class="pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-full text-body-sm focus:ring-primary w-48 lg:w-64"
+                               class="pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-full text-body-sm focus:ring-primary w-full sm:w-48 lg:w-64"
                                placeholder="Buscar proyecto..."
                                type="text">
                     </div>

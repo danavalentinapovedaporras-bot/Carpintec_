@@ -476,14 +476,14 @@
             </button>
         </div>
         <!-- Scrollable Content -->
-        <div class="flex-1 overflow-y-auto custom-scrollbar p-lg">
+        <div class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-lg">
             <!-- Cliente Section -->
             <div class="mb-lg">
                 <div class="flex items-center gap-sm mb-md pb-xs border-b border-outline-variant">
                     <span class="material-symbols-outlined text-black">person</span>
                     <h4 class="font-bold text-black uppercase text-xs tracking-wider">Información del Cliente</h4>
                 </div>
-                <div class="grid grid-cols-2 gap-md">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
                     <div>
                         <p class="text-xs text-on-surface-variant font-bold">Nombre Completo</p>
                         <p id="detalleCliente" class="font-bold text-black"></p>
@@ -671,13 +671,20 @@
                 document.getElementById("detalleAsunto").innerText = datos.asunto;
                 document.getElementById("detalleDescripcion").innerText = datos.descripcion;
 
+                if (document.getElementById("respuestaPQR")) {
+                    document.getElementById("respuestaPQR").value = datos.respuesta || "";
+                }
+                if (document.getElementById("estadoPQR") && datos.estado) {
+                    document.getElementById("estadoPQR").value = datos.estado;
+                }
+
             }
     </script>
 <div id="modalPQR"
-     class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50">
+     class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50 p-3 sm:p-4">
 
 
-    <div class="bg-white rounded-xl p-6 w-full max-w-lg">
+    <div class="bg-white rounded-xl p-5 sm:p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
 
 
         <h3 class="text-xl font-bold mb-4">
@@ -772,10 +779,10 @@
 
     <!-- MODAL EDITAR PQR -->
     <div id="modalEditarPQR"
-         class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50">
+         class="fixed inset-0 bg-black/40 hidden items-center justify-center z-50 p-3 sm:p-4">
 
 
-        <div class="bg-white rounded-xl p-6 w-full max-w-lg">
+        <div class="bg-white rounded-xl p-5 sm:p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
 
 
             <h3 class="text-xl font-bold mb-4">
